@@ -17,7 +17,7 @@ Commands (run from `GeoQuest25.Frontend/`):
 
 - `npm start` — dev server at `http://localhost:4200`.
 - `npm run build` — production build into `dist/geo-quest25/`. The GH Actions deploy adds `--base-href=/GeoQuest25/`.
-- `npm test` — Karma + Jasmine unit tests.
+- `npm test` — Vitest unit tests (jsdom).
 
 Stack & conventions:
 
@@ -65,6 +65,15 @@ The tracks filename ends with the SHA-256 hex hash of a secret (`Gpx:RoutesSecre
 
 A secret that passed the probe is persisted in `localStorage` (`routesSecret`), so subsequent visits work without the query param. The query param takes precedence over the stored value; if no candidate passes the probe (e.g. after a secret rotation), the stored value is removed again. The secret can also be entered in the app itself: holding the planning control (`tactic`) for 4 s opens a small dialog; a secret that passes the probe is stored the same way and switches the tracks on, a wrong one shows "Unknown secret". A short tap keeps toggling the planned layer. The assets are **not checked in**; for local development you must run the Processing pipeline once to produce them, otherwise the map 404s on load. Note that a local pipeline run therefore always leaves `app.component.ts` modified (new GUIDs) — that change is committable noise, the workflow rewrites it anyway during deployment.
 
+### Starting the workflow from the app
+
+Authorized devices get an "Update Data" button (`sync`) that starts "Process and Deploy" via the GitHub API (`workflow-dispatch.ts`). There is no backend: the fine-grained GitHub token is shipped as an encrypted static file.
+
+- **Build:** if `GitHub:DispatchToken` is set (repo secret `GH_DISPATCH_TOKEN` in CI), `DispatchTokenExporter.cs` writes `src/assets/dispatch-<HMAC-SHA256(routes secret, "dispatch")>.json` (gitignored). The token is encrypted with AES-256-GCM, the key comes from the routes secret via PBKDF2-SHA256 (600 000 iterations, random salt and IV per build). Without the token no file is written and the button does not appear.
+- **The key must never be the plain SHA-256 of the routes secret**: that hash is public as part of the tracks file name.
+- **App:** the button appears once the routes secret is proven and the file exists. The token is fetched and decrypted on every start, only in memory; never store or log it. `workflow-dispatch.spec.ts` decrypts a file written by the C# exporter, so a format change on either side breaks the test.
+- **Whoever knows the routes secret can start, cancel and delete workflow runs.** Its strength is the only protection against offline guessing, so it must stay a long random value. To rotate the token, replace `GH_DISPATCH_TOKEN` and deploy again.
+
 ### Home screen app (standalone, iOS)
 
 `public/manifest.webmanifest` (`display: standalone`) plus the `apple-mobile-web-app-*` meta tags in `index.html` make the app open full-screen from the iPhone home screen instead of as a Safari tab. With `viewport-fit=cover` the map runs under the home indicator (and the notch in landscape); every fixed overlay in `app.component.html` and the Mapbox control corners in `styles.scss` are therefore offset by `env(safe-area-inset-*)`. New overlays must do the same.
@@ -97,7 +106,7 @@ The shape file (public swisstopo data that rarely changes) is checked into the r
 
 ### Running in CI
 
-`.github/workflows/run-processing.yml` ("Process and Deploy", push to `main` or manual `workflow_dispatch`) runs the pipeline on a GitHub runner with the Dropbox credentials from the repo secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN`, then builds and deploys the frontend in the same job. Nothing is committed back to the repo.
+`.github/workflows/run-processing.yml` ("Process and Deploy", push to `main` or manual `workflow_dispatch`) runs the pipeline on a GitHub runner with the Dropbox credentials from the repo secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN` (plus `GPX_ROUTES_SECRET` and the optional `GH_DISPATCH_TOKEN`), then builds and deploys the frontend in the same job. Nothing is committed back to the repo.
 
 ### Dropbox configuration
 

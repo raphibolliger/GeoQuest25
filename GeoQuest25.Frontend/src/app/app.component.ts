@@ -16,6 +16,7 @@ import {
 import { fromEvent } from 'rxjs';
 import { geoJsonResource } from './geojson-resource';
 import { applyWaterMapStyle } from './water-map-style';
+import { fetchEncryptedDispatchToken, startWorkflow, workflowRunsUrl, WorkflowStartResult } from './workflow-dispatch';
 
 const markerIcon =
   'data:image/svg+xml;charset=utf-8,' +
@@ -36,10 +37,25 @@ const lightStyleUrl = 'mapbox://styles/mapbox/light-v11';
 type LoadingState = 'pending' | 'active' | 'done' | 'failed';
 type MapStyleSelection = 'light' | 'streets' | 'satellite' | 'water';
 
+type WorkflowStartState = 'idle' | 'starting' | WorkflowStartResult;
+
 interface LoadedStyle {
   url: string;
   layers: LayerSpecification[];
 }
+
+const workflowStartMessages: Record<WorkflowStartState, string> = {
+  idle: 'Reload all activities and publish the updated map. This takes a few minutes.',
+  starting: 'Starting…',
+  started: 'Started. The updated map will be online in a few minutes.',
+  'token-missing': 'No start permission found for this device.',
+  'token-undecryptable': 'The start permission could not be decrypted.',
+  'token-rejected': 'GitHub rejected the token. It is probably expired or revoked.',
+  forbidden: 'GitHub refused the start. The token lacks the permission or the rate limit is reached.',
+  'workflow-not-found': 'GitHub did not find the workflow, or the token has no access to it.',
+  'connection-failed': 'No connection. Please try again.',
+  failed: 'GitHub could not start the workflow.',
+};
 
 interface LoadingStep {
   label: string;
@@ -70,6 +86,7 @@ export class AppComponent {
   readonly markerIcon = markerIcon;
   readonly terrainDemTiles = terrainDemTiles;
   readonly terrainDemAttribution = terrainDemAttribution;
+  readonly workflowRunsUrl = workflowRunsUrl;
 
   // keyboard events
   readonly #keydown = toSignal(fromEvent<KeyboardEvent>(document, 'keydown'));
@@ -86,6 +103,8 @@ export class AppComponent {
   readonly showRoutesSecretDialog = signal(false);
   readonly routesSecretRejected = signal(false);
   readonly municipalitiesDrawn = signal(false);
+  readonly showWorkflowDialog = signal(false);
+  readonly workflowStartState = signal<WorkflowStartState>('idle');
   readonly #loadedStyle = signal<LoadedStyle | undefined>(undefined);
 
   #plannedLongPressTimer: ReturnType<typeof setTimeout> | undefined;
@@ -121,6 +140,13 @@ export class AppComponent {
     },
   });
   readonly tracksUrl = computed(() => this.#tracksUrlResource.value());
+  readonly #workflowStartAvailable = resource({
+    params: () => (this.tracksUrl() ? (localStorage.getItem('routesSecret') ?? undefined) : undefined),
+    loader: async ({ params: routesSecret }) => (await fetchEncryptedDispatchToken(routesSecret)) !== undefined,
+  });
+  readonly canStartWorkflow = computed(() => this.#workflowStartAvailable.hasValue() && this.#workflowStartAvailable.value());
+  readonly workflowStartMessage = computed(() => workflowStartMessages[this.workflowStartState()]);
+  readonly workflowStartFailed = computed(() => !['idle', 'starting', 'started'].includes(this.workflowStartState()));
 
   async #probeTracksUrl(secret: string): Promise<string | undefined> {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
@@ -373,6 +399,22 @@ export class AppComponent {
       return;
     }
     this.showPlanned.update((prev) => !prev);
+  }
+
+  openWorkflowDialog(): void {
+    if (this.workflowStartState() !== 'starting') {
+      this.workflowStartState.set('idle');
+    }
+    this.showWorkflowDialog.set(true);
+  }
+
+  async startWorkflow(): Promise<void> {
+    if (this.workflowStartState() === 'starting') {
+      return;
+    }
+    this.workflowStartState.set('starting');
+    const routesSecret = localStorage.getItem('routesSecret');
+    this.workflowStartState.set(routesSecret ? await startWorkflow(routesSecret) : 'token-missing');
   }
 
   async submitRoutesSecret(event: Event, secret: string): Promise<void> {

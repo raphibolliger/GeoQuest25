@@ -14,12 +14,6 @@ namespace GeoQuest25.Processing
         // further per zoom level anyway
         private const double SimplifyToleranceDegrees = 0.00005;
 
-        // only split on very large gaps: those come from pausing the recording and resuming
-        // far away — e.g. a train ride between two stations — which would otherwise draw a
-        // straight line across the countryside. the threshold is deliberately high so that
-        // ordinary gps drop-outs (short tunnels, lost signal) keep their connecting line.
-        private const double MaxPointGapMeters = 5_000;
-
         /// <summary>
         /// Vector tiles, for the many recorded activities: only the tiles in view get loaded.
         /// Requires tippecanoe on PATH.
@@ -29,7 +23,7 @@ namespace GeoQuest25.Processing
             var inputFilePath = Path.Combine(Path.GetTempPath(), $"geoquest-tracks-{Guid.NewGuid()}.geojsonl");
             try
             {
-                File.WriteAllLines(inputFilePath, BuildFeatureLines(gpxFiles, MaxPointGapMeters));
+                File.WriteAllLines(inputFilePath, BuildFeatureLines(gpxFiles, TrackGaps.MaxPointGapMeters));
                 RunTippecanoe(inputFilePath, outputFilePath);
             }
             finally
@@ -75,7 +69,7 @@ namespace GeoQuest25.Processing
             var segmentStart = 0;
             for (var i = 1; i < points.Length; i++)
             {
-                if (DistanceInMeters(points[i - 1].Coordinate, points[i].Coordinate) <= maxPointGapMeters) continue;
+                if (TrackGaps.DistanceInMeters(points[i - 1].Coordinate, points[i].Coordinate) <= maxPointGapMeters) continue;
 
                 if (i - segmentStart >= 2)
                     yield return points[segmentStart..i].Select(p => p.Coordinate).ToArray();
@@ -100,21 +94,6 @@ namespace GeoQuest25.Processing
             }
 
             return rounded.ToArray();
-        }
-
-        private static double DistanceInMeters(Coordinate a, Coordinate b)
-        {
-            const double earthRadiusMeters = 6_371_000;
-            const double degreesToRadians = Math.PI / 180;
-
-            var latitudeA = a.Y * degreesToRadians;
-            var latitudeB = b.Y * degreesToRadians;
-            var deltaLatitude = (b.Y - a.Y) * degreesToRadians;
-            var deltaLongitude = (b.X - a.X) * degreesToRadians;
-
-            var haversine = Math.Sin(deltaLatitude / 2) * Math.Sin(deltaLatitude / 2)
-                            + Math.Cos(latitudeA) * Math.Cos(latitudeB) * Math.Sin(deltaLongitude / 2) * Math.Sin(deltaLongitude / 2);
-            return 2 * earthRadiusMeters * Math.Asin(Math.Sqrt(haversine));
         }
 
         private static string BuildFeatureLine(Coordinate[][] segments, DateOnly date)

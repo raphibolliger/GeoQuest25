@@ -46,3 +46,4 @@ Thumbs.db
 /src/assets/todo-*.geojson
 /src/assets/planned-*.geojson
 /src/assets/tracks-*.pmtiles
+/src/assets/dispatch-*.json

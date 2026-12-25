@@ -8,29 +8,13 @@ namespace GeoQuest25.Processing
     {
         private static readonly GeometryFactory GeometryFactory = new();
 
-        public static string[] GetGpxFilePaths(string gpxFolderPath, bool filterActivityTypes)
-        {
-            var gpxFilePaths = Directory.GetFiles(gpxFolderPath, "*.gpx");
-            if (!filterActivityTypes)
-            {
-                return gpxFilePaths;
-            }
+        public static string[] GetGpxFilePaths(string gpxFolderPath) => Directory.GetFiles(gpxFolderPath, "*.gpx");
 
-            var activityIdentifiers = Enum.GetValues<ActivityType>().Select(at => at switch
-            {
-                ActivityType.OutdoorCycling => "Outdoor Cycling",
-                ActivityType.OutdoorRunning => "Outdoor Running",
-                ActivityType.OutdoorWalking => "Outdoor Walking",
-                ActivityType.Hiking => "Hiking",
-                ActivityType.Snowboarding => "Snowboarding",
-                ActivityType.CrossCountrySkiing => "Cross Country Skiing",
-                ActivityType.Skiing => "Downhill Skiing",
-                ActivityType.Rowing => "Rowing",
-                _ => throw new ArgumentOutOfRangeException(nameof(at), at, null)
-            }).ToArray();
-
-            return gpxFilePaths.Where(f => activityIdentifiers.Any(f.Contains)).ToArray();
-        }
+        public static GpxFile[] ReadRecordedActivities(string[] gpxFilePaths) =>
+            ReadGpxFiles(gpxFilePaths)
+                .Select(gpxFile => gpxFile with { Points = TrackGaps.RemoveIsolatedPoints(gpxFile.Points) })
+                .Where(gpxFile => gpxFile.Points.Length > 0)
+                .ToArray();
 
         public static GpxFile[] ReadGpxFiles(string[] gpxFilePaths)
         {
@@ -58,9 +42,8 @@ namespace GeoQuest25.Processing
                 if (reader.LocalName == "trkpt")
                 {
                     firstTrkptSeen = true;
-                    var lat = double.Parse(reader.GetAttribute("lat") ?? "0", CultureInfo.InvariantCulture);
-                    var lon = double.Parse(reader.GetAttribute("lon") ?? "0", CultureInfo.InvariantCulture);
-                    points.Add(GeometryFactory.CreatePoint(new Coordinate(lon, lat)));
+                    if (reader.GetAttribute("lat") is { } lat && reader.GetAttribute("lon") is { } lon)
+                        points.Add(GeometryFactory.CreatePoint(new Coordinate(ParseDegrees(lon), ParseDegrees(lat))));
                 }
                 else if (date is null && firstTrkptSeen && reader.LocalName == "time")
                 {
@@ -75,23 +58,13 @@ namespace GeoQuest25.Processing
                 Points = points.ToArray()
             };
         }
+
+        private static double ParseDegrees(string degrees) => double.Parse(degrees, CultureInfo.InvariantCulture);
     }
 
-    public class GpxFile
+    public record GpxFile
     {
         public required DateOnly Date { get; init; }
         public required Point[] Points { get; init; }
-    }
-
-    public enum ActivityType
-    {
-        OutdoorCycling,
-        OutdoorRunning,
-        OutdoorWalking,
-        Hiking,
-        Snowboarding,
-        CrossCountrySkiing,
-        Skiing,
-        Rowing
     }
 }

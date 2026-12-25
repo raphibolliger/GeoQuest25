@@ -55,7 +55,7 @@ namespace GeoQuest25.Processing
             return targetDirectory;
         }
 
-        // full display paths (original case preserved — the readers filter file names case-sensitively)
+        // full display paths (original case preserved)
         private async Task<List<string>> ListFilePathsAsync(string accessToken, string dropboxFolderPath, string? fileExtension)
         {
             var filePaths = new List<string>();

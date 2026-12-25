@@ -60,15 +60,15 @@ Console.WriteLine($"Number of municipalities: {municipalities.Length} ({stopwatc
 
 // read done activities gpx files, sorted oldest first so the first match per municipality is the earliest visit
 var doneActivitiesFolder = await ResolveGpxFolderAsync("/Apps/HealthFitExporter");
-var doneActivitiesFilePaths = GpxFilesReader.GetGpxFilePaths(doneActivitiesFolder.Path, true);
-var doneGpxFiles = GpxFilesReader.ReadGpxFiles(doneActivitiesFilePaths).OrderBy(f => f.Date).ToArray();
+var doneActivitiesFilePaths = GpxFilesReader.GetGpxFilePaths(doneActivitiesFolder.Path);
+var doneGpxFiles = GpxFilesReader.ReadRecordedActivities(doneActivitiesFilePaths).OrderBy(f => f.Date).ToArray();
 if (doneActivitiesFolder.IsTemporary)
     Directory.Delete(doneActivitiesFolder.Path, true);
-Console.WriteLine($"Number of gpx files from already done activities: {doneGpxFiles.Length} ({stopwatch.Elapsed.TotalSeconds:F1}s)");
+Console.WriteLine($"Number of gpx files from already done activities: {doneGpxFiles.Length}, skipped without coordinates: {doneActivitiesFilePaths.Length - doneGpxFiles.Length} ({stopwatch.Elapsed.TotalSeconds:F1}s)");
 
 // read planned activities gpx files
 var plannedActivitiesFolder = await ResolveGpxFolderAsync("/01 Privat/10 Projekte/06_GeoQuest/03 GpxTours");
-var plannedActivitiesFilePaths = GpxFilesReader.GetGpxFilePaths(plannedActivitiesFolder.Path, false);
+var plannedActivitiesFilePaths = GpxFilesReader.GetGpxFilePaths(plannedActivitiesFolder.Path);
 var plannedGpxFiles = GpxFilesReader.ReadGpxFiles(plannedActivitiesFilePaths);
 if (plannedActivitiesFolder.IsTemporary)
     Directory.Delete(plannedActivitiesFolder.Path, true);

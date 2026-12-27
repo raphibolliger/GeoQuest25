@@ -30,14 +30,14 @@ internal static class DispatchTokenExporter
             iv = Convert.ToBase64String(iv),
             ciphertext = Convert.ToBase64String([.. ciphertext, .. tag])
         };
-        var outputPath = Path.Combine(outputDirectory, FileNameFor(routesSecret));
+        var outputPath = Path.Combine(outputDirectory, $"dispatch-{FileNameHashFor(routesSecret)}.json");
         File.WriteAllText(outputPath, JsonSerializer.Serialize(encryptedToken));
         return outputPath;
     }
 
-    private static string FileNameFor(string routesSecret)
+    public static string FileNameHashFor(string routesSecret)
     {
         var hmac = HMACSHA256.HashData(Encoding.UTF8.GetBytes(routesSecret), Encoding.UTF8.GetBytes(FileNamePurpose));
-        return $"dispatch-{Convert.ToHexString(hmac).ToLowerInvariant()}.json";
+        return Convert.ToHexString(hmac).ToLowerInvariant();
     }
 }

@@ -199,10 +199,12 @@ Console.WriteLine($"GeoJSON wurde nach {Path.Combine(assetsPath, newPlannedRoute
 // param — without the secret the file url cannot be constructed
 var routesSecret = RequiredConfig("Gpx:RoutesSecret");
 var routesSecretHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(routesSecret))).ToLowerInvariant();
+WorkflowLog.Mask(routesSecretHash);
+WorkflowLog.Mask(DispatchTokenExporter.FileNameHashFor(routesSecret));
 var newTracksFilePrefix = $"tracks-{Guid.NewGuid()}";
 var newTracksFileName = $"{newTracksFilePrefix}-{routesSecretHash}.pmtiles";
 TrackExporter.ExportPmTiles(doneGpxFiles, Path.Combine(assetsPath, newTracksFileName));
-Console.WriteLine($"PMTiles wurde nach {Path.Combine(assetsPath, newTracksFileName)} geschrieben. ({stopwatch.Elapsed.TotalSeconds:F1}s)");
+Console.WriteLine($"PMTiles written. ({stopwatch.Elapsed.TotalSeconds:F1}s)");
 
 var dispatchToken = configuration["GitHub:DispatchToken"]?.Trim();
 if (string.IsNullOrEmpty(dispatchToken))

@@ -121,6 +121,11 @@ The shape file (public swisstopo data that rarely changes) is checked into the r
 
 `.github/workflows/run-processing.yml` ("Process and Deploy", push to `main` or manual `workflow_dispatch`) runs the pipeline on a GitHub runner with the Dropbox credentials from the repo secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN` (plus `GPX_ROUTES_SECRET` and the optional `GH_DISPATCH_TOKEN`), then builds the frontend, captures the routes image and deploys everything in the same job. Nothing is committed back to the repo.
 
+The repo is public, so logs and artifacts must not reveal the names of the protected files (`tracks-…`, `dispatch-…`):
+
+- **Logs:** before writing the files, the pipeline registers the secret part of both names via `::add-mask::` (`WorkflowLog.cs`). GitHub then shows `***` instead in this and every later step, including the file list of the upload action. A mask only works for output after it, so register new protected names before anything can print them, and do not print them at all.
+- **Artifact:** the Pages artifact contains the whole site. The job `delete-artifact` removes it after every run, also after a failed one. It is a job of its own, so that only it gets `actions: write` and not the job that runs `npm install`.
+
 ### Dropbox configuration
 
 The GPX folders come from Dropbox. On the author's machine the locally synced Dropbox folders (under `/Users/raphi/Library/CloudStorage/Dropbox-YARXGmbH/...`) are read directly — no download, no credentials needed; only when a folder is not on disk (i.e. in CI) is it downloaded via the Dropbox API. Authentication uses the Dropbox OAuth refresh-token flow (works unattended in CI, since Dropbox access tokens are short-lived). Configuration comes from **user secrets** locally (`UserSecretsId` is `geoquest25-processing`) and from **environment variables** (`Dropbox__AppKey` etc.) in GitHub Actions:

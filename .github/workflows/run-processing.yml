@@ -63,6 +63,12 @@ jobs:
           npm install
           npm run build -- --base-href=/GeoQuest25/
 
+      - name: Capture routes image
+        continue-on-error: true
+        timeout-minutes: 3
+        working-directory: GeoQuest25.Frontend
+        run: npm run capture-routes-image
+
       - name: Setup Pages
         uses: actions/configure-pages@v6
 

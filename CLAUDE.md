@@ -18,6 +18,7 @@ Commands (run from `GeoQuest25.Frontend/`):
 - `npm start` — dev server at `http://localhost:4200`.
 - `npm run build` — production build into `dist/geo-quest25/`. The GH Actions deploy adds `--base-href=/GeoQuest25/`.
 - `npm test` — Vitest unit tests (jsdom).
+- `npm run capture-routes-image` — takes the picture of all routes from an existing production build (needs Google Chrome), see "Routes image for visitors".
 
 Stack & conventions:
 
@@ -25,6 +26,7 @@ Stack & conventions:
 - **Strict TypeScript** plus `strictTemplates`, `strictInputAccessModifiers`, `noPropertyAccessFromIndexSignature`, etc. — assume strict everything.
 - **Standalone components only.** There is no NgModule. The current app is essentially one component (`app.component.ts`) that wires Mapbox layers.
 - **Mapbox via `ngx-mapbox-gl`.** Token is provided in `app.config.ts` via `provideMapboxGL`. The map renders two GeoJSON sources (`visited`, `todo`) loaded over HTTP from `src/assets/` and styled by reactive `FillPaint` expressions, plus a `tracks` vector source (PMTiles, toggled off by default) that draws all done-activity GPX paths as lines. Mapbox GL JS (v3.21+) detects the `.pmtiles` extension natively and loads the file via HTTP range requests — no extra library needed. The planned routes are a third GeoJSON source drawn in blue; they hang off the existing "planned" toggle and are deliberately **not** secret-gated (only a handful, and they are not places the author actually goes).
+- **Layer order does not depend on loading order.** The invisible layer `routes-start` separates municipalities and routes: municipality layers are added with `before="routes-start"`, tracks and planned routes above it. Without it, routes switched on before the municipalities had loaded ended up below the fills.
 - **`mapboxgl.workerUrl` is deliberately overridden in `app.config.ts`** to load the map worker from `assets/mapbox-gl-csp-worker.js` (copied from `node_modules` via the `assets` config in `angular.json`). Without this, the Vite dev server mangles the inlined worker blob and the PMTiles tile-provider plugin fails to load inside the worker (`__vite__injectQuery is not defined`) — tracks then silently don't render under `npm start`. Don't remove it.
 - **Styling:** Tailwind v4 (via `@tailwindcss/postcss`), SCSS for component styles. Prettier with an Angular HTML parser override.
 
@@ -74,6 +76,20 @@ Authorized devices get an "Update Data" button (`sync`) that starts "Process and
 - **App:** the button appears once the routes secret is proven and the file exists. The token is fetched and decrypted on every start, only in memory; never store or log it. `workflow-dispatch.spec.ts` decrypts a file written by the C# exporter, so a format change on either side breaks the test.
 - **Whoever knows the routes secret can start, cancel and delete workflow runs.** Its strength is the only protection against offline guessing, so it must stay a long random value. To rotate the token, replace `GH_DISPATCH_TOKEN` and deploy again.
 
+### Routes image for visitors
+
+Visitors without the routes secret cannot load the tracks, so every deployment publishes a picture of them: `assets/routes-map.jpg`, 1920 × 1080, about 450 KB, never committed.
+
+- **Capture:** the workflow step "Capture routes image" runs `scripts/capture-routes-image.mjs` between the Angular build and the upload. It has to happen before the deployment, because a Pages deployment always replaces the whole site. The step has `continue-on-error`: if it fails, that deployment has no picture and the app hides the button.
+- **Own page instead of the app:** the script serves the build with `vite preview` and draws the picture on a small page of its own with Mapbox GL. It reads `visited`, `todo` and the tracks directly from the build output, so it needs no routes secret, and the app needs no special mode for it. If the map shows no tracks, there is no picture rather than one without routes.
+- **Shared look:** Mapbox token, light style URL, colors and line styles used by both the app and the script live in `src/app/map-appearance.ts`. The script imports that file directly (Node strips the types), so it may only contain syntax that disappears without types, and it must not import anything. This is also why `package.json` says `"type": "module"`.
+- **Log:** error messages can contain request URLs. The script therefore replaces every 64-digit hash (the secret part of the protected file names) with `***` before printing, in addition to the masks from the pipeline. Keep it that way.
+- **`vite` is pinned** to the version `@angular/build` uses, so that only one copy gets installed. Raise it together with Angular.
+- **Software rendering:** the runner has no GPU, and Chrome's automatic fallback to software WebGL is deprecated, hence the explicit SwiftShader flags. The device scale factor stays 1 (one pixel covers about 230 m), so that the picture remains an overview.
+- **Attribution:** the Mapbox logo and the attribution line must stay visible in the picture.
+- **Display:** devices without an accepted secret (`routesAccess()` is `locked`) get an image button in place of the tracks button. `RoutesImageComponent` holds the button and a native `<dialog>` with the picture and its date (`Last-Modified` header). The app checks the content type first, because dev servers answer unknown paths with `index.html`. The URL carries the GUID of the tracks prefix (`?v=<guid>`), since GitHub Pages lets browsers cache files for 10 minutes.
+- **Link preview:** the Open Graph tags in `index.html` point to the absolute URL without a version.
+
 ### Home screen app (standalone, iOS)
 
 `public/manifest.webmanifest` (`display: standalone`) plus the `apple-mobile-web-app-*` meta tags in `index.html` make the app open full-screen from the iPhone home screen instead of as a Safari tab. With `viewport-fit=cover` the map runs under the home indicator (and the notch in landscape); every fixed overlay in `app.component.html` and the Mapbox control corners in `styles.scss` are therefore offset by `env(safe-area-inset-*)`. New overlays must do the same.
@@ -106,7 +122,7 @@ The shape file (public swisstopo data that rarely changes) is checked into the r
 
 ### Running in CI
 
-`.github/workflows/run-processing.yml` ("Process and Deploy", push to `main` or manual `workflow_dispatch`) runs the pipeline on a GitHub runner with the Dropbox credentials from the repo secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN` (plus `GPX_ROUTES_SECRET` and the optional `GH_DISPATCH_TOKEN`), then builds and deploys the frontend in the same job. Nothing is committed back to the repo.
+`.github/workflows/run-processing.yml` ("Process and Deploy", push to `main` or manual `workflow_dispatch`) runs the pipeline on a GitHub runner with the Dropbox credentials from the repo secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN` (plus `GPX_ROUTES_SECRET` and the optional `GH_DISPATCH_TOKEN`), then builds the frontend, captures the routes image and deploys everything in the same job. Nothing is committed back to the repo.
 
 The repo is public, so logs and artifacts must not reveal the names of the protected files (`tracks-…`, `dispatch-…`):
 

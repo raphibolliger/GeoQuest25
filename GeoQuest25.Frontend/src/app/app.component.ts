@@ -15,6 +15,8 @@ import {
 } from 'ngx-mapbox-gl';
 import { fromEvent } from 'rxjs';
 import { geoJsonResource } from './geojson-resource';
+import { lightStyleUrl, municipalityBorderPaint, municipalityOpacity, routeLineLayout, todoColor, tracksPaint, visitedColor } from './map-appearance';
+import { RoutesImageComponent } from './routes-image.component';
 import { applyWaterMapStyle } from './water-map-style';
 import { fetchEncryptedDispatchToken, startWorkflow, workflowRunsUrl, WorkflowStartResult } from './workflow-dispatch';
 
@@ -32,11 +34,11 @@ const terrainDemTiles = ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'];
 const terrainDemAttribution = '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>';
 const smartphoneCameraDiagonalFovDegrees = 84;
 const mapboxMaxVerticalFovDegrees = 60;
-const lightStyleUrl = 'mapbox://styles/mapbox/light-v11';
 
 type LoadingState = 'pending' | 'active' | 'done' | 'failed';
 type MapStyleSelection = 'light' | 'streets' | 'satellite' | 'water';
 
+type RoutesAccess = 'checking' | 'locked' | 'unlocked';
 type WorkflowStartState = 'idle' | 'starting' | WorkflowStartResult;
 
 interface LoadedStyle {
@@ -77,6 +79,7 @@ interface LoadingStep {
     ControlComponent,
     AttributionControlDirective,
     VectorSourceComponent,
+    RoutesImageComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
@@ -87,12 +90,14 @@ export class AppComponent {
   readonly terrainDemTiles = terrainDemTiles;
   readonly terrainDemAttribution = terrainDemAttribution;
   readonly workflowRunsUrl = workflowRunsUrl;
+  readonly municipalityBorderPaint = municipalityBorderPaint;
+  readonly tracksPaint = tracksPaint;
+  readonly routeLineLayout = routeLineLayout;
 
   // keyboard events
   readonly #keydown = toSignal(fromEvent<KeyboardEvent>(document, 'keydown'));
 
   // signals
-  readonly linePaint = signal({ 'line-color': '#000000', 'line-width': 1 });
   readonly selectedMunicipality = signal<{ name: string; firstVisit: string | undefined } | undefined>(undefined);
   readonly showPosition = signal(false);
   readonly map = signal<Map | undefined>(undefined);
@@ -117,7 +122,7 @@ export class AppComponent {
   // actually exists, so a wrong secret behaves like no secret — no url, no button.
   // mapbox-gl detects the .pmtiles extension and loads the file via range requests,
   // so only the tiles in view are actually downloaded
-  readonly #tracksFilePrefix = 'tracks-c4b2b953-36d6-4d7c-b435-311689164336';
+  readonly tracksFilePrefix = 'tracks-c4b2b953-36d6-4d7c-b435-311689164336';
   readonly #tracksUrlResource = resource({
     loader: async () => {
       // a secret from the query param wins; a previously proven secret is remembered in
@@ -139,7 +144,13 @@ export class AppComponent {
       return undefined;
     },
   });
-  readonly tracksUrl = computed(() => this.#tracksUrlResource.value());
+  readonly tracksUrl = computed(() => (this.#tracksUrlResource.hasValue() ? this.#tracksUrlResource.value() : undefined));
+  readonly routesAccess = computed<RoutesAccess>(() => {
+    if (this.#tracksUrlResource.isLoading()) {
+      return 'checking';
+    }
+    return this.tracksUrl() ? 'unlocked' : 'locked';
+  });
   readonly #workflowStartAvailable = resource({
     params: () => (this.tracksUrl() ? (localStorage.getItem('routesSecret') ?? undefined) : undefined),
     loader: async ({ params: routesSecret }) => (await fetchEncryptedDispatchToken(routesSecret)) !== undefined,
@@ -153,7 +164,7 @@ export class AppComponent {
     const hash = Array.from(new Uint8Array(digest))
       .map((byte) => byte.toString(16).padStart(2, '0'))
       .join('');
-    const url = new URL(`assets/${this.#tracksFilePrefix}-${hash}.pmtiles`, document.baseURI).href;
+    const url = new URL(`assets/${this.tracksFilePrefix}-${hash}.pmtiles`, document.baseURI).href;
     // fetch the first bytes and verify the pmtiles magic — a plain status check is not
     // enough because dev servers answer unknown paths with the index.html (SPA fallback)
     const response = await fetch(url, { headers: { Range: 'bytes=0-6' } });
@@ -161,7 +172,6 @@ export class AppComponent {
     const magic = new TextDecoder().decode((await response.bytes()).slice(0, 7));
     return magic === 'PMTiles' ? url : undefined;
   }
-  readonly tracksPaint = { 'line-color': '#FFD500', 'line-width': 2.5, 'line-opacity': 0.85 };
   readonly plannedRoutesPaint = { 'line-color': '#FF0000', 'line-width': 2.5, 'line-opacity': 0.9 };
 
   // linked signals
@@ -247,8 +257,8 @@ export class AppComponent {
   readonly totalCount = computed(() => (this.visitedCount() ?? 0) + (this.todoCount() ?? 0));
   readonly visitedPaint = computed<FillLayerSpecification['paint']>(() => {
     const showTransparent = this.showTransparent();
-    const fillExpression: ExpressionSpecification = ['case', ['==', ['get', 'name'], this.selectedMunicipality()?.name ?? ''], '#FFFF00', '#0000FF'];
-    return { 'fill-color': fillExpression, 'fill-opacity': showTransparent ? 0.2 : 0.5 };
+    const fillExpression: ExpressionSpecification = ['case', ['==', ['get', 'name'], this.selectedMunicipality()?.name ?? ''], '#FFFF00', visitedColor];
+    return { 'fill-color': fillExpression, 'fill-opacity': showTransparent ? 0.2 : municipalityOpacity };
   });
   readonly todoPaint = computed<FillLayerSpecification['paint']>(() => {
     const showTransparent = this.showTransparent();
@@ -261,9 +271,9 @@ export class AppComponent {
       this.showPlanned() ? ['==', ['get', 'planned'], true] : false,
       '#00FF00',
       // fallback to white or transparent if not visited and not planned
-      showTransparent ? 'transparent' : '#FFFFFF',
+      showTransparent ? 'transparent' : todoColor,
     ];
-    return { 'fill-color': fillExpression, 'fill-opacity': showTransparent ? 0.2 : 0.5 };
+    return { 'fill-color': fillExpression, 'fill-opacity': showTransparent ? 0.2 : municipalityOpacity };
   });
 
   // resources

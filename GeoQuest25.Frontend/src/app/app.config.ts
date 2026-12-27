@@ -7,6 +7,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import mapboxgl from 'mapbox-gl';
 import { provideMapboxGL } from 'ngx-mapbox-gl';
 import { routes } from './app.routes';
+import { mapboxAccessToken } from './map-appearance';
 
 // swiss german locale so the DatePipe renders dates like "19. April 2025"
 registerLocaleData(localeDeCh);
@@ -23,7 +24,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withXhr()),
     provideMapboxGL({
-      accessToken: 'pk.eyJ1IjoicmFwaGlib2xsaWdlciIsImEiOiJjbG1hOXF6d3cwOGtmM2ZzZzVqbHdlYzdpIn0.1ig4AVATbPkclRMLN-B_WQ',
+      accessToken: mapboxAccessToken,
     }),
   ],
 };

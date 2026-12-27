@@ -54,6 +54,7 @@ jobs:
           Dropbox__AppSecret: ${{ secrets.DROPBOX_APP_SECRET }}
           Dropbox__RefreshToken: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           Gpx__RoutesSecret: ${{ secrets.GPX_ROUTES_SECRET }}
+          GitHub__DispatchToken: ${{ secrets.GH_DISPATCH_TOKEN }}
         run: dotnet run --project GeoQuest25.Processing --configuration Release
 
       - name: Build Angular App

@@ -116,6 +116,18 @@
   }
 </div>
 
+@if (canStartWorkflow()) {
+  <button
+    type="button"
+    class="fixed top-[calc(env(safe-area-inset-top)+5.5rem)] left-[calc(env(safe-area-inset-left)+1rem)] grid items-center justify-center aspect-square rounded bg-white p-2 cursor-pointer"
+    (click)="openWorkflowDialog()"
+    title="Update Data"
+    aria-label="Update Data"
+  >
+    <span class="material-symbols-rounded text-3xl" [ngClass]="{ 'animate-spin': workflowStartState() === 'starting' }"> sync </span>
+  </button>
+}
+
 <!-- info top right (visited and todo count) -->
 @if (visitedCount() && todoCount()) {
   <div class="fixed top-[calc(env(safe-area-inset-top)+1rem)] right-[calc(env(safe-area-inset-right)+1rem)] bg-white p-2 rounded max-w-[50%]">
@@ -241,5 +253,30 @@
         <button type="submit" class="rounded bg-blue-500 px-4 py-2 text-white cursor-pointer hover:bg-blue-600">Save</button>
       </div>
     </form>
+  </div>
+}
+
+@if (showWorkflowDialog()) {
+  <div class="fixed inset-0 grid place-items-center bg-black/40 p-4">
+    <div class="grid w-full max-w-sm gap-3 rounded bg-white p-4 shadow" role="dialog" aria-modal="true" aria-labelledby="workflow-dialog-title">
+      <div id="workflow-dialog-title" class="font-semibold">Update data</div>
+      <div role="status" [ngClass]="{ 'text-red-600': workflowStartFailed(), 'text-green-700': workflowStartState() === 'started' }">{{ workflowStartMessage() }}</div>
+      @if (workflowStartState() === 'started') {
+        <a class="text-blue-600 underline" [href]="workflowRunsUrl" target="_blank" rel="noopener noreferrer">Show progress on GitHub</a>
+      }
+      <div class="flex justify-end gap-2">
+        <button type="button" class="rounded px-4 py-2 cursor-pointer hover:bg-gray-100" (click)="showWorkflowDialog.set(false)">Close</button>
+        @if (workflowStartState() !== 'started') {
+          <button
+            type="button"
+            class="rounded bg-blue-500 px-4 py-2 text-white cursor-pointer hover:bg-blue-600 disabled:cursor-default disabled:opacity-50"
+            [disabled]="workflowStartState() === 'starting'"
+            (click)="startWorkflow()"
+          >
+            {{ workflowStartFailed() ? 'Try again' : 'Start' }}
+          </button>
+        }
+      </div>
+    </div>
   </div>
 }

@@ -178,6 +178,8 @@ foreach (var geojsonAssetFile in Directory.GetFiles(assetsPath, "*.geojson"))
     File.Delete(geojsonAssetFile);
 foreach (var pmtilesAssetFile in Directory.GetFiles(assetsPath, "*.pmtiles"))
     File.Delete(pmtilesAssetFile);
+foreach (var dispatchTokenFile in Directory.GetFiles(assetsPath, "dispatch-*.json"))
+    File.Delete(dispatchTokenFile);
 
 var newVisitedFileName = $"visited-{Guid.NewGuid()}.geojson";
 var newVisitedFileBytes = await GenerateGeoJson(visited.ToArray(), $"{assetsPath}/{newVisitedFileName}");
@@ -201,6 +203,17 @@ var newTracksFilePrefix = $"tracks-{Guid.NewGuid()}";
 var newTracksFileName = $"{newTracksFilePrefix}-{routesSecretHash}.pmtiles";
 TrackExporter.ExportPmTiles(doneGpxFiles, Path.Combine(assetsPath, newTracksFileName));
 Console.WriteLine($"PMTiles wurde nach {Path.Combine(assetsPath, newTracksFileName)} geschrieben. ({stopwatch.Elapsed.TotalSeconds:F1}s)");
+
+var dispatchToken = configuration["GitHub:DispatchToken"]?.Trim();
+if (string.IsNullOrEmpty(dispatchToken))
+{
+    Console.WriteLine("No GitHub:DispatchToken configured, the app cannot start the workflow.");
+}
+else
+{
+    DispatchTokenExporter.ExportEncrypted(dispatchToken, routesSecret, assetsPath);
+    Console.WriteLine("Encrypted dispatch token written.");
+}
 
 // replace asset references in app.component.ts, whatever guid they currently point to;
 // for the tracks only the guid prefix is written, the frontend appends the secret hash itself

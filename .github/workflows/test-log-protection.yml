@@ -1,0 +1,57 @@
+name: Test log protection
+
+on:
+  push:
+    branches: ['task/13-protect-file-names']
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: ~/tippecanoe-bin
+          key: tippecanoe-${{ runner.os }}-v1
+          fail-on-cache-miss: true
+      - run: echo "$HOME/tippecanoe-bin" >> "$GITHUB_PATH"
+      - name: Create example activity
+        run: |
+          root="/Users/raphi/Library/CloudStorage/Dropbox-YARXGmbH/Raphael Bolliger"
+          sudo mkdir -p "$root/Apps/HealthFitExporter" "$root/01 Privat/10 Projekte/06_GeoQuest/03 GpxTours"
+          sudo chown -R "$USER" /Users
+          points=$(for i in $(seq 0 200); do echo "<trkpt lat=\"46.$((900 + i / 4))\" lon=\"7.$((400 + i))\"><time>2026-01-01T10:00:00Z</time></trkpt>"; done)
+          echo "<gpx xmlns=\"http://www.topografix.com/GPX/1/1\"><trk><trkseg>$points</trkseg></trk></gpx>" > "$root/Apps/HealthFitExporter/example.gpx"
+      - name: Run processing pipeline
+        working-directory: GeoQuest25.Processing
+        env:
+          Gpx__RoutesSecret: example-routes-secret
+          GitHub__DispatchToken: example-dispatch-token
+        run: dotnet run --project GeoQuest25.Processing --configuration Release
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: GeoQuest25.Frontend/src/assets
+      - name: Count artifacts before cleanup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '"artifacts before cleanup: \(.total_count)"'
+
+  delete-artifact:
+    needs: deploy
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Delete Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          artifact_ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id')
+          for artifact_id in $artifact_ids; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id"
+          done

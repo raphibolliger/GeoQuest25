@@ -38,7 +38,8 @@ jobs:
       - name: Count artifacts before cleanup
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '"artifacts before cleanup: \(.total_count)"'
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '"artifacts before cleanup: \(.total_count)"'
 
   delete-artifact:
     needs: deploy

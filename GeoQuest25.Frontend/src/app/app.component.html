@@ -8,7 +8,9 @@
     [tileSize]="512"
     [maxzoom]="14"
   ></mgl-raster-dem-source>
-  <mgl-control mglNavigation position="top-right"></mgl-control>
+  @if (!imageView) {
+    <mgl-control mglNavigation position="top-right"></mgl-control>
+  }
   <mgl-control mglAttribution position="bottom-right" [customAttribution]="terrainDemAttribution"></mgl-control>
 
   <!-- visited -->
@@ -29,7 +31,7 @@
   @let _tracksUrl = tracksUrl();
   @if (showTracks() && _tracksUrl) {
     <mgl-vector-source id="tracks" [url]="_tracksUrl"></mgl-vector-source>
-    <mgl-layer id="tracks-line" source="tracks" sourceLayer="tracks" [type]="'line'" [paint]="tracksPaint" [layout]="{ 'line-cap': 'round', 'line-join': 'round' }"></mgl-layer>
+    <mgl-layer [id]="tracksLayerId" source="tracks" sourceLayer="tracks" [type]="'line'" [paint]="tracksPaint" [layout]="{ 'line-cap': 'round', 'line-join': 'round' }"></mgl-layer>
   }
 
   <!-- planned routes (shown together with the planned municipalities) -->
@@ -57,7 +59,7 @@
 </mgl-map>
 
 <!-- info top left (selected municipality and position control) -->
-<div class="fixed top-[calc(env(safe-area-inset-top)+1rem)] left-[calc(env(safe-area-inset-left)+1rem)] grid grid-flow-col gap-4">
+<div [hidden]="imageView" class="fixed top-[calc(env(safe-area-inset-top)+1rem)] left-[calc(env(safe-area-inset-left)+1rem)] grid grid-flow-col gap-2 sm:gap-4">
   <!-- selected municipality -->
   @if (selectedMunicipality(); as municipality) {
     <div class="bg-white p-2 rounded whitespace-nowrap">
@@ -113,6 +115,16 @@
     >
       <span class="material-symbols-rounded text-3xl"> route </span>
     </div>
+  } @else if (routesImage()) {
+    <button
+      type="button"
+      class="grid items-center justify-center aspect-square rounded bg-white p-2 cursor-pointer"
+      (click)="showRoutesImage.set(true)"
+      title="Show All Routes"
+      aria-label="Show All Routes"
+    >
+      <span class="material-symbols-rounded text-3xl"> image </span>
+    </button>
   }
 </div>
 
@@ -129,7 +141,11 @@
 }
 
 <!-- info top right (visited and todo count) -->
-@if (visitedCount() && todoCount()) {
+@if (imageView) {
+  @if (visitedCount(); as count) {
+    <div class="fixed top-10 left-10 rounded bg-white px-6 py-4 text-4xl shadow">{{ count | number }} municipalities visited</div>
+  }
+} @else if (visitedCount() && todoCount()) {
   <div class="fixed top-[calc(env(safe-area-inset-top)+1rem)] right-[calc(env(safe-area-inset-right)+1rem)] bg-white p-2 rounded max-w-[50%]">
     {{ visitedCount() }} of {{ totalCount() }} visited <br />
     {{ todoCount() }} not visited
@@ -137,7 +153,7 @@
 }
 
 <!-- info bottom left (map styles) -->¨
-<div class="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-[calc(env(safe-area-inset-left)+1rem)] bg-white rounded overflow-hidden">
+<div [hidden]="imageView" class="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-[calc(env(safe-area-inset-left)+1rem)] bg-white rounded overflow-hidden">
   <button
     type="button"
     class="py-2 px-4 border-r border-gray-300 cursor-pointer hover:bg-blue-500 hover:text-white transition-all duration-300"
@@ -253,6 +269,33 @@
         <button type="submit" class="rounded bg-blue-500 px-4 py-2 text-white cursor-pointer hover:bg-blue-600">Save</button>
       </div>
     </form>
+  </div>
+}
+
+@if (showRoutesImage() && routesImage(); as image) {
+  <div
+    class="fixed inset-0 grid place-items-center bg-black/80 pt-[calc(env(safe-area-inset-top)+1rem)] pr-[calc(env(safe-area-inset-right)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1rem)] pl-[calc(env(safe-area-inset-left)+1rem)]"
+    role="dialog"
+    aria-modal="true"
+    aria-label="All recorded routes"
+    (click)="showRoutesImage.set(false)"
+  >
+    <figure class="grid gap-3" (click)="$event.stopPropagation()">
+      <img
+        [src]="image.url"
+        width="1920"
+        height="1080"
+        class="max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-8rem)] w-auto mx-auto rounded bg-white/10"
+        alt="Map of Switzerland with all recorded routes"
+      />
+      <figcaption class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-white">
+        <span>All recorded routes{{ image.publishedAt ? ', as of ' + (image.publishedAt | date: 'd. MMMM y') : '' }}</span>
+        <span class="flex items-center gap-4">
+          <a class="underline" [href]="image.url" target="_blank" rel="noopener">Open original</a>
+          <button type="button" class="rounded bg-white px-4 py-2 text-black cursor-pointer hover:bg-gray-200" (click)="showRoutesImage.set(false)">Close</button>
+        </span>
+      </figcaption>
+    </figure>
   </div>
 }
 

@@ -18,6 +18,7 @@ Commands (run from `GeoQuest25.Frontend/`):
 - `npm start` — dev server at `http://localhost:4200`.
 - `npm run build` — production build into `dist/geo-quest25/`. The GH Actions deploy adds `--base-href=/GeoQuest25/`.
 - `npm test` — Vitest unit tests (jsdom).
+- `npm run capture-routes-image` — takes the picture of all routes from an existing production build (needs Google Chrome), see "Routes image for visitors".
 
 Stack & conventions:
 
@@ -74,6 +75,18 @@ Authorized devices get an "Update Data" button (`sync`) that starts "Process and
 - **App:** the button appears once the routes secret is proven and the file exists. The token is fetched and decrypted on every start, only in memory; never store or log it. `workflow-dispatch.spec.ts` decrypts a file written by the C# exporter, so a format change on either side breaks the test.
 - **Whoever knows the routes secret can start, cancel and delete workflow runs.** Its strength is the only protection against offline guessing, so it must stay a long random value. To rotate the token, replace `GH_DISPATCH_TOKEN` and deploy again.
 
+### Routes image for visitors
+
+Visitors without the routes secret cannot load the tracks, so every deployment publishes a picture of them: `assets/routes-map.jpg`, 1920 × 1080, about 450 KB, never committed.
+
+- **Capture:** the workflow step "Capture routes image" runs `scripts/capture-routes-image.mjs` between the Angular build and the upload. It has to happen before the deployment, because a Pages deployment always replaces the whole site. The step has `continue-on-error`: if it fails, that deployment has no picture and the app hides the button.
+- **The step never gets the routes secret.** The script copies the build to a temp folder, renames the tracks file there to the hash of a random one-time secret, and puts that secret into `localStorage` before the page loads, so the normal check of the app unlocks the tracks. It logs only step names, durations and the picture size, on failure only the failed step and the error type. Keep it that way: error messages can contain request URLs and file names.
+- **Image view:** `?view=image` (`image-view.ts`) shows the light style, all of Switzerland, the recorded tracks and the number of visited municipalities, without controls. The tracks are switched on only after the municipalities are drawn, otherwise their layer ends up below the municipality fills. `data-image-ready` on `<app-root>` tells the script that the tracks are drawn; without it there is no picture rather than one without routes. Without an accepted secret the view shows no tracks.
+- **Software rendering:** the runner has no GPU, and Chrome's automatic fallback to software WebGL is deprecated, hence the explicit SwiftShader flags. The device scale factor stays 1 (one pixel covers about 230 m), so that the picture remains an overview.
+- **Attribution:** the Mapbox logo and the attribution line must stay visible in the picture.
+- **Display:** devices without an accepted secret get an image button in place of the tracks button. It opens a dialog with the picture and its date (`Last-Modified` header). The app checks the content type first, because dev servers answer unknown paths with `index.html`. The URL carries the GUID of the tracks prefix (`?v=<guid>`), since GitHub Pages lets browsers cache files for 10 minutes.
+- **Link preview:** the Open Graph tags in `index.html` point to the absolute URL without a version.
+
 ### Home screen app (standalone, iOS)
 
 `public/manifest.webmanifest` (`display: standalone`) plus the `apple-mobile-web-app-*` meta tags in `index.html` make the app open full-screen from the iPhone home screen instead of as a Safari tab. With `viewport-fit=cover` the map runs under the home indicator (and the notch in landscape); every fixed overlay in `app.component.html` and the Mapbox control corners in `styles.scss` are therefore offset by `env(safe-area-inset-*)`. New overlays must do the same.
@@ -106,7 +119,7 @@ The shape file (public swisstopo data that rarely changes) is checked into the r
 
 ### Running in CI
 
-`.github/workflows/run-processing.yml` ("Process and Deploy", push to `main` or manual `workflow_dispatch`) runs the pipeline on a GitHub runner with the Dropbox credentials from the repo secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN` (plus `GPX_ROUTES_SECRET` and the optional `GH_DISPATCH_TOKEN`), then builds and deploys the frontend in the same job. Nothing is committed back to the repo.
+`.github/workflows/run-processing.yml` ("Process and Deploy", push to `main` or manual `workflow_dispatch`) runs the pipeline on a GitHub runner with the Dropbox credentials from the repo secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN` (plus `GPX_ROUTES_SECRET` and the optional `GH_DISPATCH_TOKEN`), then builds the frontend, captures the routes image and deploys everything in the same job. Nothing is committed back to the repo.
 
 ### Dropbox configuration
 

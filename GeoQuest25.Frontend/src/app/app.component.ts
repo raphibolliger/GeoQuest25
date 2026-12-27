@@ -15,6 +15,8 @@ import {
 } from 'ngx-mapbox-gl';
 import { fromEvent } from 'rxjs';
 import { geoJsonResource } from './geojson-resource';
+import { areTracksDrawn, isImageView, switzerlandBounds, switzerlandPaddingPixels, tracksLayerId } from './image-view';
+import { findRoutesImage } from './routes-image';
 import { applyWaterMapStyle } from './water-map-style';
 import { fetchEncryptedDispatchToken, startWorkflow, workflowRunsUrl, WorkflowStartResult } from './workflow-dispatch';
 
@@ -80,6 +82,7 @@ interface LoadingStep {
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
+  host: { '[attr.data-image-ready]': "imageReady() ? '' : null" },
 })
 export class AppComponent {
   // consts
@@ -87,6 +90,8 @@ export class AppComponent {
   readonly terrainDemTiles = terrainDemTiles;
   readonly terrainDemAttribution = terrainDemAttribution;
   readonly workflowRunsUrl = workflowRunsUrl;
+  readonly tracksLayerId = tracksLayerId;
+  readonly imageView = isImageView(window.location.search);
 
   // keyboard events
   readonly #keydown = toSignal(fromEvent<KeyboardEvent>(document, 'keydown'));
@@ -103,6 +108,7 @@ export class AppComponent {
   readonly showRoutesSecretDialog = signal(false);
   readonly routesSecretRejected = signal(false);
   readonly municipalitiesDrawn = signal(false);
+  readonly imageReady = signal(false);
   readonly showWorkflowDialog = signal(false);
   readonly workflowStartState = signal<WorkflowStartState>('idle');
   readonly #loadedStyle = signal<LoadedStyle | undefined>(undefined);
@@ -144,6 +150,11 @@ export class AppComponent {
     params: () => (this.tracksUrl() ? (localStorage.getItem('routesSecret') ?? undefined) : undefined),
     loader: async ({ params: routesSecret }) => (await fetchEncryptedDispatchToken(routesSecret)) !== undefined,
   });
+  readonly #routesImageResource = resource({
+    params: () => (this.#tracksUrlResource.status() === 'resolved' && !this.tracksUrl() ? this.#tracksFilePrefix.replace('tracks-', '') : undefined),
+    loader: ({ params: version }) => findRoutesImage(version),
+  });
+  readonly routesImage = computed(() => (this.#routesImageResource.hasValue() ? this.#routesImageResource.value() : undefined));
   readonly canStartWorkflow = computed(() => this.#workflowStartAvailable.hasValue() && this.#workflowStartAvailable.value());
   readonly workflowStartMessage = computed(() => workflowStartMessages[this.workflowStartState()]);
   readonly workflowStartFailed = computed(() => !['idle', 'starting', 'started'].includes(this.workflowStartState()));
@@ -179,7 +190,7 @@ export class AppComponent {
           return 'water';
         }
       }
-      return previous?.value ?? 'streets';
+      return previous?.value ?? (this.imageView ? 'light' : 'streets');
     },
   });
 
@@ -192,6 +203,11 @@ export class AppComponent {
       }
       return previous?.value ?? false;
     },
+  });
+
+  readonly showRoutesImage = linkedSignal<KeyboardEvent | undefined, boolean>({
+    source: this.#keydown,
+    computation: (keydown, previous) => (keydown?.key === 'Escape' ? false : (previous?.value ?? false)),
   });
 
   // computed
@@ -336,6 +352,9 @@ export class AppComponent {
     });
     this.#loadedStyle.set({ url: this.mapStyle(), layers: map.getStyle().layers });
     this.mapCanvasSize.set(canvasSize(map));
+    if (this.imageView) {
+      map.fitBounds(switzerlandBounds, { padding: switzerlandPaddingPixels, animate: false });
+    }
     this.map.set(map);
   }
 
@@ -350,6 +369,10 @@ export class AppComponent {
     const map = this.map();
     if (map?.getSource('visited') && map.getSource('todo')) {
       this.municipalitiesDrawn.set(true);
+      if (this.imageView) {
+        this.showTracks.set(true);
+        this.imageReady.set(areTracksDrawn(map));
+      }
     }
   }
 

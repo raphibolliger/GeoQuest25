@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "capture-routes-image": "node scripts/capture-routes-image.mjs"
   },
   "private": true,
   "dependencies": {
@@ -45,6 +46,7 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "kdbush": "^4.1.0",
     "pbf": "^5.1.0",
+    "playwright-core": "^1.66.1",
     "potpack": "^2.1.0",
     "prettier": "3.9.0",
     "tweakpane": "^4.0.5",

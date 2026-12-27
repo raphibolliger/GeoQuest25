@@ -1,99 +1,126 @@
-import { createHash, randomBytes } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { cp, mkdtemp, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readdir, stat } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+import {
+  lightStyleUrl,
+  mapboxAccessToken,
+  municipalityBorderPaint,
+  municipalityOpacity,
+  routeLineLayout,
+  todoColor,
+  tracksPaint,
+  visitedColor,
+} from '../src/app/map-appearance.ts';
 
-const builtSite = resolve(process.argv[2] ?? fileURLToPath(new URL('../dist/geo-quest25/browser', import.meta.url)));
-const imagePath = join(builtSite, 'assets/routes-map.jpg');
+const projectDirectory = resolve(import.meta.dirname, '..');
+const mapboxDirectory = join(projectDirectory, 'node_modules/mapbox-gl/dist');
+const siteDirectory = resolve(process.argv[2] ?? join(projectDirectory, 'dist/geo-quest25/browser'));
+const imagePath = join(siteDirectory, 'assets/routes-map.jpg');
+
 const imageSize = { width: 1920, height: 1080 };
 const jpegQuality = 80;
-const drawingTimeoutMs = 120_000;
+const drawingTimeoutSeconds = 120;
 const softwareRenderingArgs = ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'];
-const contentTypes = {
-  '.css': 'text/css',
-  '.geojson': 'application/geo+json',
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.json': 'application/json',
-  '.svg': 'image/svg+xml',
+
+const mapOptions = {
+  accessToken: mapboxAccessToken,
+  style: lightStyleUrl,
+  bounds: [5.956, 45.818, 10.492, 47.808],
+  fitBoundsOptions: { padding: 60 },
+  antialias: true,
 };
+const layers = [
+  ...municipalityLayers('visited', visitedColor),
+  ...municipalityLayers('todo', todoColor),
+  { id: 'tracks', source: 'tracks', 'source-layer': 'tracks', type: 'line', paint: tracksPaint, layout: routeLineLayout },
+];
 
-let currentStep = '';
+const pageHtml = `<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans&display=swap" />
+    <style>
+      #map { position: fixed; inset: 0; }
+      #visited-count { position: fixed; top: 40px; left: 40px; padding: 16px 24px; border-radius: 4px; background: white; font: 36px 'Noto Sans', sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <div id="visited-count"></div>
+  </body>
+</html>`;
 
-async function step(name, action) {
-  currentStep = name;
-  const startedAt = Date.now();
-  const result = await action();
-  console.log(`${name}: ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);
-  return result;
+function municipalityLayers(source, color) {
+  return [
+    { id: source, source, type: 'fill', paint: { 'fill-color': color, 'fill-opacity': municipalityOpacity } },
+    { id: `${source}-border`, source, type: 'line', paint: municipalityBorderPaint },
+  ];
 }
 
-async function copySiteUnlockedBy(secret, siteCopy) {
-  await cp(builtSite, siteCopy, { recursive: true });
-  const assets = join(siteCopy, 'assets');
-  const tracksFile = (await readdir(assets)).find((file) => /^tracks-.+\.pmtiles$/.test(file));
-  const secretHash = createHash('sha256').update(secret).digest('hex');
-  await rename(join(assets, tracksFile), join(assets, tracksFile.replace(/[0-9a-f]{64}(?=\.pmtiles$)/, secretHash)));
+async function findAssetUrls(siteUrl) {
+  const files = await readdir(join(siteDirectory, 'assets'));
+  const assetUrl = (kind) => {
+    const file = files.find((name) => name.startsWith(`${kind}-`));
+    if (!file) {
+      throw new Error(`The build contains no ${kind} file.`);
+    }
+    return new URL(`assets/${file}`, siteUrl).href;
+  };
+  return { visited: assetUrl('visited'), todo: assetUrl('todo'), tracks: assetUrl('tracks') };
 }
 
-async function serveSite(directory) {
-  const indexHtml = await readFile(join(directory, 'index.html'), 'utf8');
-  const basePath = /<base href="([^"]+)"/.exec(indexHtml)[1];
-  const server = createServer(async (request, response) => {
-    const { pathname } = new URL(request.url, 'http://localhost');
-    const relativePath = decodeURIComponent(pathname.slice(basePath.length)) || 'index.html';
-    const file = join(directory, relativePath);
-    const fileStats = await stat(file).catch(() => undefined);
-    if (!pathname.startsWith(basePath) || !fileStats?.isFile()) {
-      response.writeHead(404).end();
-      return;
-    }
-    const headers = { 'Accept-Ranges': 'bytes', 'Content-Type': contentTypes[extname(file)] ?? 'application/octet-stream' };
-    const requestedRange = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
-    if (!requestedRange) {
-      response.writeHead(200, { ...headers, 'Content-Length': fileStats.size });
-      createReadStream(file).pipe(response);
-      return;
-    }
-    const start = Number(requestedRange[1]);
-    const end = Math.min(requestedRange[2] ? Number(requestedRange[2]) : Infinity, fileStats.size - 1);
-    response.writeHead(206, { ...headers, 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${fileStats.size}` });
-    createReadStream(file, { start, end }).pipe(response);
+async function drawMapInPage({ mapOptions, layers, assetUrls, drawingTimeoutSeconds }) {
+  const loadGeoJson = async (url) => (await fetch(url)).json();
+  const [visited, todo] = await Promise.all([loadGeoJson(assetUrls.visited), loadGeoJson(assetUrls.todo)]);
+  document.querySelector('#visited-count').textContent = `${visited.features.length.toLocaleString('de-CH')} municipalities visited`;
+
+  const map = new mapboxgl.Map({ container: 'map', ...mapOptions });
+  const mapErrors = [];
+  map.on('error', ({ error }) => mapErrors.push(error.message));
+  const deadline = new Promise((_, reject) => {
+    setTimeout(() => reject(new Error(`The map was not drawn within ${drawingTimeoutSeconds} s. ${mapErrors.join(' ')}`)), drawingTimeoutSeconds * 1000);
   });
-  await new Promise((listening) => server.listen(0, 'localhost', listening));
-  return { server, url: `http://localhost:${server.address().port}${basePath}` };
+
+  await Promise.race([map.once('load'), deadline]);
+  map.addSource('visited', { type: 'geojson', data: visited });
+  map.addSource('todo', { type: 'geojson', data: todo });
+  map.addSource('tracks', { type: 'vector', url: assetUrls.tracks });
+  layers.forEach((layer) => map.addLayer(layer));
+  await Promise.race([map.once('idle'), deadline]);
+
+  if (map.queryRenderedFeatures({ layers: ['tracks'] }).length === 0) {
+    throw new Error(`The map shows no tracks. ${mapErrors.join(' ')}`);
+  }
 }
 
 async function captureRoutesImage() {
-  const oneTimeSecret = randomBytes(32).toString('hex');
-  const siteCopy = await mkdtemp(join(tmpdir(), 'routes-image-'));
-  let server;
-  let browser;
-  try {
-    await step('Prepare site copy', () => copySiteUnlockedBy(oneTimeSecret, siteCopy));
-    const site = await step('Start local server', () => serveSite(siteCopy));
-    server = site.server;
-    browser = await step('Start Chrome', () => chromium.launch({ channel: 'chrome', args: softwareRenderingArgs }));
-    const page = await browser.newPage({ viewport: imageSize });
-    await page.addInitScript((secret) => localStorage.setItem('routesSecret', secret), oneTimeSecret);
-    await step('Load app', () => page.goto(`${site.url}?view=image`));
-    await step('Draw map with all routes', () => page.waitForSelector('app-root[data-image-ready]', { timeout: drawingTimeoutMs }));
-    await step('Save picture', () => page.screenshot({ path: imagePath, type: 'jpeg', quality: jpegQuality }));
-    console.log(`Picture size: ${Math.round((await stat(imagePath)).size / 1000)} KB`);
-  } finally {
-    await browser?.close();
-    server?.close();
-    await rm(siteCopy, { recursive: true, force: true });
-  }
+  const server = await preview({
+    root: siteDirectory,
+    configFile: false,
+    logLevel: 'silent',
+    appType: 'mpa',
+    build: { outDir: '.' },
+    preview: { host: 'localhost', port: 0 },
+  });
+  const siteUrl = `http://localhost:${server.httpServer.address().port}/`;
+  const assetUrls = await findAssetUrls(siteUrl);
+  const browser = await chromium.launch({ channel: 'chrome', args: softwareRenderingArgs });
+  const page = await browser.newPage({ viewport: imageSize });
+  await page.route(siteUrl, (route) => route.fulfill({ contentType: 'text/html', body: pageHtml }));
+  await page.goto(siteUrl);
+  await page.addStyleTag({ path: join(mapboxDirectory, 'mapbox-gl.css') });
+  await page.addScriptTag({ path: join(mapboxDirectory, 'mapbox-gl.js') });
+  await page.evaluate(drawMapInPage, { mapOptions, layers, assetUrls, drawingTimeoutSeconds });
+  await page.screenshot({ path: imagePath, type: 'jpeg', quality: jpegQuality });
 }
 
 try {
   await captureRoutesImage();
+  console.log(`Routes picture saved, ${Math.round((await stat(imagePath)).size / 1000)} KB, ${process.uptime().toFixed(1)} s`);
+  process.exit(0);
 } catch (error) {
-  console.log(`::warning::No routes picture in this deployment. Failed step: ${currentStep} (${error?.name ?? 'Error'})`);
-  process.exitCode = 1;
+  const [reason] = error.message.replaceAll(/[0-9a-f]{64}/g, '***').split('\n');
+  console.log(`::warning::No routes picture in this deployment. ${reason}`);
+  process.exit(1);
 }

@@ -1,6 +1,7 @@
 {
   "name": "geo-quest25",
   "version": "0.0.0",
+  "type": "module",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -51,6 +52,7 @@
     "prettier": "3.9.0",
     "tweakpane": "^4.0.5",
     "typescript": "~6.0.3",
+    "vite": "7.3.5",
     "vitest": "^4.0.8"
   }
 }

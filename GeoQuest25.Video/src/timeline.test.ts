@@ -49,7 +49,7 @@ const journey: Journey = {
     activity("2020-01-01", [4]),
     activity("2020-01-01", [0]),
     activity("2024-01-01", [1], 50_000),
-    { ...activity("2026-01-01", [5]), sport: "skiing" },
+    { ...activity("2026-01-01", [5]), sport: "snowboarding" },
   ],
 };
 const timeline = buildTimeline(journey);
@@ -96,7 +96,7 @@ test("counts all activities, also those without a new area", () => {
     [
       ["cycling", 4],
       ["swimming", 1],
-      ["skiing", 1],
+      ["snowboarding", 1],
     ],
   );
 });

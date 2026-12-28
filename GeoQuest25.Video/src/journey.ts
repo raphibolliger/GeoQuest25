@@ -4,7 +4,6 @@ export type Sport =
   | "running"
   | "hiking"
   | "snowboarding"
-  | "skiing"
   | "crossCountrySkiing"
   | "swimming"
   | "rowing";

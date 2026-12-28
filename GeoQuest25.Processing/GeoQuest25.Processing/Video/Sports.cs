@@ -7,7 +7,6 @@ namespace GeoQuest25.Processing.Video
         Running,
         Hiking,
         Snowboarding,
-        Skiing,
         CrossCountrySkiing,
         Swimming,
         Rowing,
@@ -21,7 +20,7 @@ namespace GeoQuest25.Processing.Video
             ["walking"] = Sport.Walking,
             ["running"] = Sport.Running,
             ["hiking"] = Sport.Hiking,
-            ["resort_skiing_snowboarding"] = Sport.Skiing,
+            ["resort_skiing_snowboarding"] = Sport.Snowboarding,
             ["backcountry_skiing_snowboarding"] = Sport.CrossCountrySkiing,
             ["open_water_swimming"] = Sport.Swimming,
         };
@@ -43,6 +42,6 @@ namespace GeoQuest25.Processing.Video
             throw new ApplicationException($"Unknown sport \"{activity.Type}\" in activity \"{activity.Name}\".");
         }
 
-        public static bool UsesLifts(this Sport sport) => sport is Sport.Snowboarding or Sport.Skiing;
+        public static bool UsesLifts(this Sport sport) => sport is Sport.Snowboarding;
     }
 }

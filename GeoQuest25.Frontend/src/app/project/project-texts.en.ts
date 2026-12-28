@@ -11,10 +11,15 @@ export const englishProjectTexts: ProjectTexts = {
   backToMap: 'Back to the map',
   title: 'Active in every municipality of Switzerland',
   subtitle: 'and Liechtenstein',
-  introduction: [
-    'GeoQuest is my personal project with a simple goal: to visit every municipality of Switzerland and Liechtenstein while doing sports.',
-    `The first recording is from ${date(statistics.firstVisit.date)} in ${statistics.firstVisit.name}. The last missing municipality was ${statistics.latestVisit.name} on ${date(statistics.latestVisit.date)}.`,
-  ],
+  why: {
+    title: 'Why every municipality?',
+    lead: 'After 25 years of handball, it was suddenly over. A torn cruciate ligament during the Covid period ended my career, and not by choice.',
+    paragraphs: [
+      'All at once I had a lot of time and was looking for alternatives. That gave me the idea for GeoQuest: visiting every municipality of Switzerland and Liechtenstein while doing sports.',
+      'What I really wanted was to avoid always being active in the same place. The unvisited municipalities were just right for that, because they kept giving me good ideas for new routes.',
+      `I have been recording my routes with an Apple Watch since 2017. In 2023 I checked for the first time which municipalities I had already been to. The last one, ${statistics.latestVisit.name}, followed on ${date(statistics.latestVisit.date)}.`,
+    ],
+  },
   figures: {
     municipalities: 'municipalities',
     activities: 'activities',
@@ -31,11 +36,11 @@ export const englishProjectTexts: ProjectTexts = {
     play: 'Play video',
     connectionNote: 'A connection to YouTube is only made when you play the video.',
   },
-  story: {
-    title: 'The story',
+  progress: {
+    title: 'Year by year',
     paragraphs: [
-      `In the first years, municipalities were added along the way. By the end of 2023 there were ${number(newMunicipalitiesUntil(2023))}. Then things moved fast: ${number(newMunicipalitiesIn(2024))} new municipalities in 2024, ${number(newMunicipalitiesIn(2025))} in 2025 and the last ${number(newMunicipalitiesIn(2026))} in 2026.`,
-      `This map showed which municipalities were still missing. This led to tours that connect as many of them as possible. The best day, ${date(statistics.recordDay.date)}, added ${number(statistics.recordDay.municipalities)} new municipalities.`,
+      `The first recording is from ${date(statistics.firstVisit.date)} in ${statistics.firstVisit.name}. By the end of 2023 there were ${number(newMunicipalitiesUntil(2023))} municipalities.`,
+      `Then things moved fast: ${number(newMunicipalitiesIn(2024))} new municipalities in 2024, ${number(newMunicipalitiesIn(2025))} in 2025 and the last ${number(newMunicipalitiesIn(2026))} in 2026. The best day, ${date(statistics.recordDay.date)}, added ${number(statistics.recordDay.municipalities)}.`,
       'I reached most municipalities by bike. Others were added on foot, on a snowboard and on cross-country skis.',
     ],
     chartTitle: 'New municipalities per year',
@@ -63,15 +68,6 @@ export const englishProjectTexts: ProjectTexts = {
           'Every outdoor sport recorded with GPS counts. Lift rides while snowboarding are not part of the kilometers, the ascent and the hours. A municipality that was only crossed on a lift still counts as visited.',
       },
       {
-        question: 'How were the tours planned?',
-        answer:
-          'With a route planner and this map. On my own devices it also shows the planned routes. While municipalities were still missing, this made it visible before the start which of them a tour would cover. The map style "Water" helps with tours along rivers.',
-      },
-      {
-        question: 'How were the routes recorded?',
-        answer: 'All activities are stored in Apple Health. The app HealthFit exports them automatically as GPX files, a series of GPS points with time and elevation.',
-      },
-      {
         question: 'Why can I see the routes only as a picture?',
         answer: 'The exact GPS data stays private. The picture "All routes" in the menu still shows every tour at a glance. One pixel covers about 230 meters.',
       },
@@ -80,25 +76,10 @@ export const englishProjectTexts: ProjectTexts = {
         answer:
           'The municipal borders are open data by swisstopo. The base map comes from Mapbox, the 3D terrain from Mapterhorn. In the "Water" style, the streams come from swisstopo and the major rivers of Europe from Natural Earth.',
       },
-      {
-        question: 'How does a new activity get onto the map?',
-        answer:
-          'The GPX file ends up in my Dropbox. A program compares all files with the municipal borders and creates the data for the map. Then the website is built and published again. This takes about six minutes.',
-      },
-      {
-        question: 'How is the website built?',
-        answer:
-          'The website uses Angular and Mapbox GL JS, the program for the data uses .NET. It needs no server of its own: GitHub Actions builds the site and GitHub Pages serves it. The entire source code is public.',
-      },
-      {
-        question: 'How was the video made?',
-        answer:
-          'The video is programmed with Remotion instead of being cut by hand. Every single frame is calculated from the recorded activities, and all numbers come straight from the data.',
-      },
     ],
   },
   sources: {
-    title: 'Sources and credits',
+    title: 'Sources',
     entries: [
       {
         name: 'swisstopo',

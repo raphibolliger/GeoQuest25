@@ -50,11 +50,11 @@ Stack & conventions:
 ### Languages
 
 - German and English. The inline script in `index.html` sets `<html lang>` before anything is drawn: the stored choice (`localStorage` `language`), otherwise German for a German browser and English for all others. `LanguageService` starts from there and stores a choice only once the visitor makes one.
-- All texts live in `shared/texts.de.ts` / `texts.en.ts` and `project/project-texts.de.ts` / `project-texts.en.ts`, typed by a shared interface, so a missing translation fails the build. Figures are never typed into texts; they come from `statistics` in `map-data.ts`.
+- All texts live in `shared/texts.de.ts` / `texts.en.ts` and `project/project-texts.de.ts` / `project-texts.en.ts`, typed by a shared interface, so a missing translation fails the build. Figures about the activities are never typed into texts; they come from `statistics` in `map-data.ts`.
 
 ### Project page
 
-`/projekt`: figures, video, story, new municipalities per year, sports, questions and answers, sources. The video is embedded from YouTube (`youtube-nocookie.com`) and connects there only after a click. **As long as `youTubeId` in `project-page.component.ts` is `undefined`, a preview picture says that the video follows.** `public/video-preview.jpg` is the title frame of the video and shows no routes.
+`/projekt`: first the author's story why the project exists (`why`), then figures, video, new municipalities per year, sports, questions and answers, sources. The video is embedded from YouTube (`youtube-nocookie.com`) and connects there only after a click. **As long as `youTubeId` in `project-page.component.ts` is `undefined`, a preview picture says that the video follows.** `public/video-preview.jpg` is the title frame of the video and shows no routes.
 
 ### Addresses and page metadata
 

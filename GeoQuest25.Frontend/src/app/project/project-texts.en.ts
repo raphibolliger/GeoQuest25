@@ -40,7 +40,7 @@ export const englishProjectTexts: ProjectTexts = {
     title: 'The video',
     play: 'Play video',
   },
-  photos: { title: 'Photos from the tours', pause: 'Pause photos', play: 'Play photos' },
+  photos: { title: 'Photos from the tours', previous: 'Previous photo', next: 'Next photo', pause: 'Pause photos', play: 'Play photos' },
   sportsTitle: 'Activities by sport',
   questions: {
     title: 'Questions and answers',

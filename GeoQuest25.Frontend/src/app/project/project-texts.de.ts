@@ -40,7 +40,7 @@ export const germanProjectTexts: ProjectTexts = {
     title: 'Das Video',
     play: 'Video abspielen',
   },
-  photos: { title: 'Fotos von unterwegs', pause: 'Fotos anhalten', play: 'Fotos abspielen' },
+  photos: { title: 'Fotos von unterwegs', previous: 'Vorheriges Foto', next: 'Nächstes Foto', pause: 'Fotos anhalten', play: 'Fotos abspielen' },
   sportsTitle: 'Aktivitäten nach Sportart',
   questions: {
     title: 'Fragen und Antworten',

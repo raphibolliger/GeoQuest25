@@ -31,7 +31,9 @@
     "render": "remotion render GeoQuest25",
     "lint": "eslint src && tsc",
     "test": "node --test \"src/**/*.test.ts\"",
-    "download-relief": "node scripts/download-relief.mjs"
+    "render-long": "remotion render GeoQuest25Long",
+    "download-relief": "node scripts/download-relief.mjs",
+    "cut-long-relief": "node scripts/print-long-views.mjs | uv run --no-project --with pillow python scripts/cut-long-relief.py"
   },
   "allowScripts": {
     "esbuild": false

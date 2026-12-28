@@ -221,6 +221,15 @@ Commands (run from `GeoQuest25.Video/`):
 - **Music** (`Soundtrack.tsx`): composed for this video and exactly as long (90.5 s). It plays uncut from the first frame and calms down at 77.5 s, when the final picture appears. It is written for the current chapter times, so changing them needs new music.
 - **Attribution:** "© swisstopo" must stay visible in the final picture.
 
+### Long version (only on this branch, private)
+
+`GeoQuest25Long` shows every tour that brought a new municipality, day by day, with all municipalities of the day (23 minutes, 30 fps, no music). It shows the exact routes, so it is only for the author: **neither the video nor its data may ever be uploaded or committed**, and this branch is not merged into `main`.
+
+1. The files of the short video must be in `public/` (see above).
+2. `dotnet run --project GeoQuest25.Processing -- long-video-data` (from `GeoQuest25.Processing/`) writes `public/long-journey.json`.
+3. `npm run cut-long-relief` (needs `uv`) cuts one relief picture per view into `public/long-relief/`. Run it again after every change of the data or the camera. It loads the relief of the whole country in fixed tiles (`out/relief-tiles/`, 145 MB), so that the requests to swisstopo do not reveal any tour.
+4. `npm run render-long` renders the video into `out/` (about 30 minutes, 2 GB).
+
 ## Cross-cutting notes
 
 - This is a personal hobby project; there is no test coverage on the Processing side.

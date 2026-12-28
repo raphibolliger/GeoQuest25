@@ -13,3 +13,8 @@ export const municipalityBorderPaint: { 'line-color': string; 'line-width': ['in
 
 export const tracksPaint = { 'line-color': '#FFD500', 'line-width': 2.5, 'line-opacity': 0.85 };
 export const routeLineLayout = { 'line-cap': 'round', 'line-join': 'round' } as const;
+
+export const routesPictures = {
+  overview: { fileName: 'routes-overview.webp', zoom: 8, lineWidth: 3 },
+  detail: { fileName: 'routes-detail.webp', zoom: 9, lineWidth: 2.5 },
+};

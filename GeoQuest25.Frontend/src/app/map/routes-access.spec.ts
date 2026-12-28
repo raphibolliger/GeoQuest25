@@ -33,6 +33,18 @@ describe('RoutesAccess', () => {
     expect(access.plannedRoutesUrl()).toBeUndefined();
   });
 
+  it('offers the pictures only while it is locked', async () => {
+    vi.stubGlobal('fetch', (url: string) =>
+      Promise.resolve(
+        url.includes('routes-overview') ? new Response(null, { headers: { 'Content-Type': 'image/webp' } }) : new Response(url.includes(secretHash) ? 'PMTiles' : ''),
+      ),
+    );
+    const access = await createAccess();
+    await vi.waitFor(() => expect(access.offersPictures()).toBe(true));
+    await access.unlock(secret);
+    expect(access.offersPictures()).toBe(false);
+  });
+
   it('unlocks with the secret of the address and remembers it', async () => {
     window.history.replaceState(null, '', `/?routes=${secret}`);
     const access = await createAccess();

@@ -23,6 +23,7 @@ export const germanTexts: Texts = {
     },
     overlaysTitle: 'Einblenden',
     overlays: {
+      routes: { title: 'Alle Routen', description: 'Alle aufgezeichneten Touren, nur aus der Ferne sichtbar' },
       transparent: { title: 'Gemeinden durchsichtig', description: 'Zeigt die Karte unter den eingefärbten Gemeinden' },
       terrain: { title: '3D-Gelände', description: 'Berge und Täler räumlich. Kippen mit zwei Fingern oder der rechten Maustaste' },
       planned: { title: 'Geplante Routen', description: 'Touren aus dem Routenplaner, nur auf freigeschalteten Geräten' },
@@ -30,12 +31,12 @@ export const germanTexts: Texts = {
       tracks: { title: 'Aufgezeichnete Routen', description: 'Alle Aktivitäten als Linien, nur auf freigeschalteten Geräten' },
     },
     moreTitle: 'Mehr',
-    routesPicture: { title: 'Alle Routen', description: 'Bild mit allen aufgezeichneten Routen' },
     project: { title: 'Das Projekt', description: 'Geschichte, Video und Fragen' },
     updateData: { title: 'Daten aktualisieren', description: 'Neue Aktivitäten einlesen und die Karte veröffentlichen' },
     language: 'Sprache',
   },
   hint: (total) => `Alle ${total} Gemeinden der Schweiz und Liechtensteins, sportlich besucht. Tippe auf eine Gemeinde.`,
+  routesHidden: 'Aus der Nähe sind die Routen ausgeblendet. Zoome etwas heraus.',
   positionProblems: {
     denied: 'Der Zugriff auf deinen Standort ist nicht erlaubt.',
     unavailable: 'Dein Standort ist gerade nicht verfügbar.',
@@ -67,11 +68,6 @@ export const germanTexts: Texts = {
     swimming: 'Schwimmen',
     rowing: 'Rudern',
     other: 'Andere',
-  },
-  routesPicture: {
-    caption: (date) => (date ? `Alle aufgezeichneten Routen, Stand ${date}` : 'Alle aufgezeichneten Routen'),
-    description: 'Karte der Schweiz mit allen aufgezeichneten Routen',
-    openOriginal: 'Original öffnen',
   },
   routesSecret: { label: 'Geheimwort für die Routen', unknown: 'Unbekanntes Geheimwort', save: 'Speichern' },
   workflow: {

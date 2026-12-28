@@ -9,7 +9,7 @@
     "postbuild": "node scripts/write-pages.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "capture-routes-image": "node scripts/capture-routes-image.mjs"
+    "capture-routes-images": "node scripts/capture-routes-images.mjs"
   },
   "private": true,
   "dependencies": {

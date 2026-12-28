@@ -9,18 +9,17 @@ describe('MapMenuComponent', () => {
   let fixture: ComponentFixture<MapMenuComponent>;
   const state = signal<RoutesAccess['state'] extends () => infer State ? State : never>('locked');
   const canStartWorkflow = signal(false);
+  const offersPictures = signal(true);
 
   beforeEach(async () => {
     document.documentElement.lang = 'de';
     state.set('locked');
     canStartWorkflow.set(false);
-    vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { headers: { 'Content-Type': 'image/jpeg' } })));
-    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: RoutesAccess, useValue: { state, canStartWorkflow } }] });
+    offersPictures.set(true);
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: RoutesAccess, useValue: { state, canStartWorkflow, offersPictures } }] });
     fixture = TestBed.createComponent(MapMenuComponent);
     await fixture.whenStable();
   });
-
-  afterEach(() => vi.unstubAllGlobals());
 
   function entry(title: string): HTMLElement | undefined {
     return [...fixture.nativeElement.querySelectorAll('[appMenuEntry], label, a, button')].find((element) => element.textContent.includes(title));
@@ -55,15 +54,19 @@ describe('MapMenuComponent', () => {
     expect(view.overlays.terrain()).toBe(false);
   });
 
-  it('offers visitors the picture of the routes only', () => {
+  it('offers visitors the pictures of the routes only', async () => {
     expect(entry('Alle Routen')).toBeDefined();
     expect(entry('Geplante Routen')).toBeUndefined();
     expect(entry('Aufgezeichnete Routen')).toBeUndefined();
     expect(entry('Daten aktualisieren')).toBeUndefined();
+    offersPictures.set(false);
+    await fixture.whenStable();
+    expect(entry('Alle Routen')).toBeUndefined();
   });
 
   it('offers authorized devices the routes and the update', async () => {
     state.set('unlocked');
+    offersPictures.set(false);
     canStartWorkflow.set(true);
     await fixture.whenStable();
     expect(entry('Alle Routen')).toBeUndefined();

@@ -56,8 +56,9 @@ export const germanProjectTexts: ProjectTexts = {
           'Es zählt jede Sportart im Freien, die mit GPS aufgezeichnet wurde. Liftfahrten beim Snowboarden sind in Kilometern, Höhenmetern und Stunden nicht enthalten. Eine Gemeinde, die dabei nur mit dem Lift überquert wurde, gilt trotzdem als besucht.',
       },
       {
-        question: 'Warum sehe ich die Routen nur als Bild?',
-        answer: 'Die genauen GPS-Daten bleiben privat. Das Bild «Alle Routen» im Menü zeigt trotzdem jede Tour im Überblick. Ein Bildpunkt entspricht dabei rund 230 Metern.',
+        question: 'Warum sehe ich die Routen nicht genauer?',
+        answer:
+          'Die genauen GPS-Daten bleiben privat. «Alle Routen» im Menü legt deshalb ein grobes Bild aller Touren über die Karte. Ein Bildpunkt entspricht rund 100 Metern, und aus der Nähe wird das Bild ausgeblendet.',
       },
       {
         question: 'Woher kommen die Gemeindegrenzen und das Gelände?',

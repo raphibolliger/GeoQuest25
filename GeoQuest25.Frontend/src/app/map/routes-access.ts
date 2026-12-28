@@ -1,5 +1,6 @@
 import { computed, Injectable, resource } from '@angular/core';
 import { mapFiles } from '../map-data';
+import { areRoutesPicturesPublished } from './routes-pictures';
 import { fetchEncryptedDispatchToken, startWorkflow, WorkflowStartResult } from './workflow-dispatch';
 
 const storageKey = 'routesSecret';
@@ -22,6 +23,12 @@ export class RoutesAccess {
     }
     return this.#protectedFiles() ? 'unlocked' : 'locked';
   });
+
+  readonly #picturesPublished = resource({
+    params: () => (this.state() === 'locked' ? {} : undefined),
+    loader: areRoutesPicturesPublished,
+  });
+  readonly offersPictures = computed(() => this.state() === 'locked' && this.#picturesPublished.hasValue() && this.#picturesPublished.value());
 
   readonly #workflowStartAvailable = resource({
     params: () => (this.#protectedFiles() ? (localStorage.getItem(storageKey) ?? undefined) : undefined),

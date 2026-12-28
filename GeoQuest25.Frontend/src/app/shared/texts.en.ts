@@ -23,6 +23,7 @@ export const englishTexts: Texts = {
     },
     overlaysTitle: 'Show',
     overlays: {
+      routes: { title: 'All routes', description: 'All recorded tours, visible only from a distance' },
       transparent: { title: 'See-through municipalities', description: 'Reveals the map below the colored municipalities' },
       terrain: { title: '3D terrain', description: 'Mountains and valleys in 3D. Tilt with two fingers or the right mouse button' },
       planned: { title: 'Planned routes', description: 'Tours from the route planner, only on authorized devices' },
@@ -30,12 +31,12 @@ export const englishTexts: Texts = {
       tracks: { title: 'Recorded routes', description: 'All activities as lines, only on authorized devices' },
     },
     moreTitle: 'More',
-    routesPicture: { title: 'All routes', description: 'Picture of all recorded routes' },
     project: { title: 'The project', description: 'Story, video and questions' },
     updateData: { title: 'Update data', description: 'Read new activities and publish the map' },
     language: 'Language',
   },
   hint: (total) => `All ${total} municipalities of Switzerland and Liechtenstein, visited by sport. Tap a municipality.`,
+  routesHidden: 'The routes are hidden up close. Zoom out a little.',
   positionProblems: {
     denied: 'Access to your location is not allowed.',
     unavailable: 'Your location is not available right now.',
@@ -67,11 +68,6 @@ export const englishTexts: Texts = {
     swimming: 'Swimming',
     rowing: 'Rowing',
     other: 'Other',
-  },
-  routesPicture: {
-    caption: (date) => (date ? `All recorded routes, as of ${date}` : 'All recorded routes'),
-    description: 'Map of Switzerland with all recorded routes',
-    openOriginal: 'Open original',
   },
   routesSecret: { label: 'Routes secret', unknown: 'Unknown secret', save: 'Save' },
   workflow: {

@@ -8,7 +8,7 @@ export interface EntryTexts {
 
 export type LoadingStepName = 'app' | 'baseMap' | 'municipalities' | 'drawing';
 export type MapStyleName = 'streets' | 'plain' | 'satellite' | 'water';
-export type OverlayName = 'transparent' | 'terrain' | 'planned' | 'position' | 'tracks';
+export type OverlayName = 'routes' | 'transparent' | 'terrain' | 'planned' | 'position' | 'tracks';
 export type PositionProblem = 'denied' | 'unavailable' | 'timeout';
 export type WorkflowStartState = 'idle' | 'starting' | WorkflowStartResult;
 
@@ -31,12 +31,12 @@ export interface Texts {
     overlaysTitle: string;
     overlays: Record<OverlayName, EntryTexts>;
     moreTitle: string;
-    routesPicture: EntryTexts;
     project: EntryTexts;
     updateData: EntryTexts;
     language: string;
   };
   hint: (total: string) => string;
+  routesHidden: string;
   positionProblems: Record<PositionProblem, string>;
   municipality: {
     canton: (name: string) => string;
@@ -51,7 +51,6 @@ export interface Texts {
     planned: string;
   };
   sports: Record<Sport, string>;
-  routesPicture: { caption: (date: string | undefined) => string; description: string; openOriginal: string };
   routesSecret: { label: string; unknown: string; save: string };
   workflow: {
     title: string;

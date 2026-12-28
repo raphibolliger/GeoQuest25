@@ -64,11 +64,11 @@
   }
 </mgl-map>
 
-@if (!menu.isOpen() && hint(); as hint) {
+@if (!menu.isOpen() && note(); as note) {
   <p
     class="pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+3rem)] mx-auto w-fit max-w-xl rounded-2xl bg-panel px-5 py-3 text-center text-balance text-white shadow-xl"
   >
-    {{ hint }}
+    {{ note }}
   </p>
 }
 

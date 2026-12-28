@@ -10,7 +10,6 @@ import { LongPressDirective } from './long-press.directive';
 import { MapView } from './map-view';
 import { MenuEntryComponent } from './menu-entry.component';
 import { RoutesAccess } from './routes-access';
-import { RoutesImageComponent } from './routes-image.component';
 import { RoutesSecretDialogComponent } from './routes-secret-dialog.component';
 import { WorkflowDialogComponent } from './workflow-dialog.component';
 
@@ -27,6 +26,8 @@ const publicOverlays: { name: OverlayName; icon: IconName }[] = [
   { name: 'position', icon: 'position' },
 ];
 
+const routesPicturesOverlay: { name: OverlayName; icon: IconName } = { name: 'routes', icon: 'tracks' };
+
 const protectedOverlays: { name: OverlayName; icon: IconName }[] = [
   { name: 'planned', icon: 'planned' },
   { name: 'tracks', icon: 'tracks' },
@@ -34,7 +35,7 @@ const protectedOverlays: { name: OverlayName; icon: IconName }[] = [
 
 @Component({
   selector: 'app-map-menu',
-  imports: [RouterLink, IconComponent, LanguageSwitchComponent, LongPressDirective, MenuEntryComponent, RoutesImageComponent, RoutesSecretDialogComponent, WorkflowDialogComponent],
+  imports: [RouterLink, IconComponent, LanguageSwitchComponent, LongPressDirective, MenuEntryComponent, RoutesSecretDialogComponent, WorkflowDialogComponent],
   templateUrl: './map-menu.component.html',
   host: { '(document:keydown.escape)': 'closeUnlessDialogIsOpen()' },
 })
@@ -45,7 +46,12 @@ export class MapMenuComponent {
   protected readonly language = inject(LanguageService);
   protected readonly texts = this.language.texts;
   protected readonly progress = computed(() => this.texts().menu.progress(this.language.formatNumber(statistics.visitedAreas), this.language.formatNumber(statistics.areas)));
-  protected readonly overlays = computed(() => (this.routesAccess.state() === 'unlocked' ? [...publicOverlays, ...protectedOverlays] : publicOverlays));
+  protected readonly overlays = computed(() => {
+    if (this.routesAccess.state() === 'unlocked') {
+      return [...publicOverlays, ...protectedOverlays];
+    }
+    return this.routesAccess.offersPictures() ? [routesPicturesOverlay, ...publicOverlays] : publicOverlays;
+  });
   readonly isOpen = signal(false);
 
   private readonly openButton = viewChild.required<ElementRef<HTMLButtonElement>>('openButton');

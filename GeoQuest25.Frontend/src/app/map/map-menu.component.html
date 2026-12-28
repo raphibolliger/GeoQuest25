@@ -59,9 +59,6 @@
   <section>
     <h2 class="menu-title">{{ texts().menu.moreTitle }}</h2>
     <a [appMenuEntry]="texts().menu.project" icon="project" routerLink="/projekt"></a>
-    @if (routesAccess.state() === "locked") {
-      <app-routes-image />
-    }
     @if (routesAccess.canStartWorkflow()) {
       <button type="button" [appMenuEntry]="texts().menu.updateData" icon="update" (click)="workflowDialog.open()"></button>
     }

@@ -35,6 +35,7 @@ import { MapView } from './map-view';
 import { PlannedRoutes, TodoMunicipality, VisitedMunicipality } from './municipality';
 import { MunicipalityCardComponent } from './municipality-card.component';
 import { RoutesAccess } from './routes-access';
+import { applyRoutesPictures, routesHiddenFromZoom } from './routes-pictures';
 import { applyTerrain, canvasSizeOf, smartphoneCameraVerticalFovDegrees, terrainDemSource } from './terrain';
 import { applyWaterMapStyle } from './water-map-style';
 
@@ -101,6 +102,7 @@ export class MapPageComponent {
 
   private readonly menu = viewChild.required(MapMenuComponent);
   readonly #map = signal<Map | undefined>(undefined);
+  readonly #zoom = signal(0);
   readonly #canvasSize = signal({ width: 0, height: 0 });
   readonly #loadedStyle = signal<LoadedStyle | undefined>(undefined);
   readonly #municipalitiesDrawn = signal(false);
@@ -125,7 +127,13 @@ export class MapPageComponent {
   });
 
   readonly #hintSeen = signal(localStorage.getItem(hintSeenKey) !== null);
-  protected readonly hint = computed(() => (this.#municipalitiesDrawn() && !this.#hintSeen() ? this.texts().hint(this.language.formatNumber(statistics.areas)) : undefined));
+  readonly #hint = computed(() => (this.#municipalitiesDrawn() && !this.#hintSeen() ? this.texts().hint(this.language.formatNumber(statistics.areas)) : undefined));
+
+  readonly #showsRoutesPictures = computed(() => this.view.overlays.routes() && this.#routesAccess.offersPictures());
+  readonly #routesNote = computed(() =>
+    this.#showsRoutesPictures() && this.#zoom() >= routesHiddenFromZoom && !this.selectedMunicipality() ? this.texts().routesHidden : undefined,
+  );
+  protected readonly note = computed(() => this.#hint() ?? this.#routesNote());
 
   readonly #locatedPosition = computed(() => (this.view.position.hasValue() ? this.view.position.value() : undefined));
   protected readonly position = computed(() => {
@@ -219,6 +227,14 @@ export class MapPageComponent {
 
     effect(() => {
       const map = this.#map();
+      const areShown = this.#showsRoutesPictures();
+      if (map && this.#loadedStyle()?.url === this.mapStyleUrl()) {
+        applyRoutesPictures(map, areShown);
+      }
+    });
+
+    effect(() => {
+      const map = this.#map();
       const position = this.position();
       if (map && position) {
         untracked(() => this.#showMunicipalityAt(map, position));
@@ -233,6 +249,8 @@ export class MapPageComponent {
       this.#rememberLoadedStyle(map);
     });
     this.#rememberLoadedStyle(map);
+    map.on('zoom', () => this.#zoom.set(map.getZoom()));
+    this.#zoom.set(map.getZoom());
     this.#canvasSize.set(canvasSizeOf(map));
     this.#map.set(map);
   }
@@ -256,7 +274,7 @@ export class MapPageComponent {
   }
 
   protected dismissHint(): void {
-    if (this.hint()) {
+    if (this.#hint()) {
       localStorage.setItem(hintSeenKey, 'true');
       this.#hintSeen.set(true);
     }

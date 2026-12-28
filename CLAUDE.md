@@ -19,7 +19,7 @@ Commands (run from `GeoQuest25.Frontend/`):
 - `npm start` — dev server at `http://localhost:4200`.
 - `npm run build` — production build into `dist/geo-quest25/`, followed by `scripts/write-pages.mjs` (`postbuild`), see "Addresses and page metadata". Never call `ng build` directly for a deployment.
 - `npm test` — Vitest unit tests (jsdom).
-- `npm run capture-routes-image` — takes the picture of all routes from an existing production build (needs Google Chrome), see "Routes image for visitors".
+- `npm run capture-routes-images` — draws the pictures of all routes from the generated assets (needs Google Chrome), see "Routes for visitors". Without it the menu entry "Alle Routen" does not appear.
 
 Stack & conventions:
 
@@ -40,7 +40,7 @@ Stack & conventions:
 
 ### Map page: menu, municipality card, hint
 
-- **Everything is operated from one menu** (`map-menu.component`, button at the top left): map style, then project page, routes picture and language, then overlays. The only other button on the map is the link "Über das Projekt" next to it. Entries use the `[appMenuEntry]` component inside a native `label` with radio or checkbox, a link or a button. Keyboard shortcuts: `Ctrl+1` plain, `Ctrl+2` streets (Mapbox Outdoors), `Ctrl+3` satellite, `Ctrl+4` water, `Ctrl+H` transparent, `Escape` closes the menu.
+- **Everything is operated from one menu** (`map-menu.component`, button at the top left): map style, then project page and language, then overlays. The only other button on the map is the link "Über das Projekt" next to it. Entries use the `[appMenuEntry]` component inside a native `label` with radio or checkbox, a link or a button. Keyboard shortcuts: `Ctrl+1` plain, `Ctrl+2` streets (Mapbox Outdoors), `Ctrl+3` satellite, `Ctrl+4` water, `Ctrl+H` transparent, `Escape` closes the menu.
 - **Clicking a municipality** opens `municipality-card.component` (right on desktop, bottom on a phone): first visit with sport, distance and new municipalities of that tour, number of activities per sport, last visit. All of it comes from the GeoJSON properties, which `MapDataExporter.cs` writes; `municipality.ts` is the counterpart, so change both together. The selection works by name; the names are unique in the data.
 - **On phones** (`width < 40rem`) the map moves up if the card would cover the clicked municipality, and the zoom buttons are hidden.
 - **The hint** at the bottom is shown until the first click on the map (`localStorage` `hintSeen`).
@@ -107,19 +107,30 @@ Authorized devices get the menu entry "Daten aktualisieren" that starts "Process
 - **App:** the entry appears once the routes secret is proven and the file exists. The token is fetched and decrypted on every start, only in memory; never store or log it. `workflow-dispatch.spec.ts` decrypts a file written by the C# exporter, so a format change on either side breaks the test.
 - **Whoever knows the routes secret can start, cancel and delete workflow runs.** Its strength is the only protection against offline guessing, so it must stay a long random value. To rotate the token, replace `GH_DISPATCH_TOKEN` and deploy again.
 
-### Routes image for visitors
+### Routes for visitors
 
-Visitors without the routes secret cannot load the tracks, so every deployment publishes a picture of them: `assets/routes-map.jpg`, 1920 × 1080, about 450 KB, never committed.
+Visitors without the routes secret cannot load the tracks. They get pictures of them instead, drawn anew for every deployment into `src/assets/` and never committed:
 
-- **Capture:** the workflow step "Capture routes image" runs `scripts/capture-routes-image.mjs` between the Angular build and the upload. It has to happen before the deployment, because a Pages deployment always replaces the whole site. The step has `continue-on-error`: if it fails, that deployment has no picture and the app hides the menu entry.
-- **Own page instead of the app:** the script serves the build with `vite preview` and draws the picture on a small page of its own with Mapbox GL. It reads `visited`, `todo` and the tracks directly from the build output, so it needs no routes secret, and the app needs no special mode for it. If the map shows no tracks, there is no picture rather than one without routes.
+- `routes-overview.webp` and `routes-detail.webp`: transparent, only the routes. The menu entry "Alle Routen" lays them over the map (`routes-pictures.ts`), the overview up to zoom 8, then the detail, which fades out between zoom 10.5 and 11. Closer than that, a note asks to zoom out.
+- `routes-map.jpg`: 1920 × 1080 with the map below it, for link previews only (Open Graph tags of `write-pages.mjs`).
+
+**The inaccuracy has to be in the file.** A zoom limit alone protects nothing, since everybody can download the file. The rules for the two overlays:
+
+- **Resolution:** `zoom` in `routesPictures` (`map-appearance.ts`) decides how exact they are: zoom 9 means about 105 m per pixel. Do not raise it without asking the author.
+- **One opaque color**, so that the pictures do not tell how often a place was visited.
+- **Pictures, not coarse vector lines:** lines would keep the start and end point of every activity.
+
+How they are made and shown:
+
+- **Capture:** the workflow step "Capture routes images" runs `scripts/capture-routes-images.mjs` between the pipeline and the Angular build, which then copies the pictures like all other assets. The step has `continue-on-error`: if it fails, that deployment has no pictures and the app hides the menu entry.
+- **Own page instead of the app:** the script serves the assets with `vite preview` and draws on a small page of its own with Mapbox GL. It needs no routes secret, and the app needs no special mode for it. If a map shows no tracks or a picture is empty, nothing is written at all. Mapbox draws nothing without a valid access token, not even its own empty style.
 - **Shared look:** Mapbox token, light style URL, colors and line styles used by both the app and the script live in `src/app/map/map-appearance.ts`. The script imports that file directly (Node strips the types), so it may only contain syntax that disappears without types, and it must not import anything. This is also why `package.json` says `"type": "module"`.
 - **Log:** error messages can contain request URLs. The script therefore replaces every 64-digit hash (the secret part of the protected file names) with `***` before printing, in addition to the masks from the pipeline. Keep it that way.
 - **`vite` is pinned** to the version `@angular/build` uses, so that only one copy gets installed. Raise it together with Angular.
-- **Software rendering:** the runner has no GPU, and Chrome's automatic fallback to software WebGL is deprecated, hence the explicit SwiftShader flags. The device scale factor stays 1 (one pixel covers about 230 m), so that the picture remains an overview.
-- **Attribution:** the Mapbox logo and the attribution line must stay visible in the picture.
-- **Display:** devices without an accepted secret (`routesAccess()` is `locked`) get the menu entry "Alle Routen" in place of the recorded routes. `RoutesImageComponent` holds the entry and a native `<dialog>` with the picture and its date (`Last-Modified` header). The app checks the content type first, because dev servers answer unknown paths with `index.html`. The URL carries the GUID of the tracks prefix (`?v=<guid>`), since GitHub Pages lets browsers cache files for 10 minutes.
-- **Link preview:** the Open Graph tags that `write-pages.mjs` writes point to the absolute URL without a version.
+- **Software rendering:** the runner has no GPU, and Chrome's automatic fallback to software WebGL is deprecated, hence the explicit SwiftShader flags. The device scale factor stays 1, otherwise the pictures get more exact than intended.
+- **Attribution:** the Mapbox logo and the attribution line must stay visible in `routes-map.jpg`.
+- **Display:** only devices without an accepted secret get the entry (`RoutesAccess.offersPictures`); authorized devices see the exact routes instead. The app checks the content type first, because dev servers answer unknown paths with `index.html`. The URL carries the GUID of the tracks prefix (`?v=<guid>`), since GitHub Pages lets browsers cache files for 10 minutes.
+- **Style switches:** `mgl-image-source` of ngx-mapbox-gl does not come back after `setStyle`, unlike its other sources. That is why `applyRoutesPictures` adds the pictures itself after every `style.load`.
 
 ### Home screen app (standalone, iOS)
 
@@ -155,7 +166,7 @@ The shape file (public swisstopo data that rarely changes) is checked into the r
 
 ### Running in CI
 
-`.github/workflows/run-processing.yml` ("Process and Deploy", push to `main` or manual `workflow_dispatch`) runs the pipeline on a GitHub runner with the Dropbox credentials from the repo secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN` (plus `GPX_ROUTES_SECRET` and the optional `GH_DISPATCH_TOKEN`), then builds the frontend, captures the routes image and deploys everything in the same job. Nothing is committed back to the repo.
+`.github/workflows/run-processing.yml` ("Process and Deploy", push to `main` or manual `workflow_dispatch`) runs the pipeline on a GitHub runner with the Dropbox credentials from the repo secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET` and `DROPBOX_REFRESH_TOKEN` (plus `GPX_ROUTES_SECRET` and the optional `GH_DISPATCH_TOKEN`), then captures the routes images, builds the frontend and deploys everything in the same job. Nothing is committed back to the repo.
 
 The repo is public, so logs and artifacts must not reveal the names of the protected files (`tracks-…`, `planned-…`, `dispatch-…`):
 

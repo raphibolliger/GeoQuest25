@@ -56,8 +56,9 @@ export const englishProjectTexts: ProjectTexts = {
           'Every outdoor sport recorded with GPS counts. Lift rides while snowboarding are not part of the kilometers, the ascent and the hours. A municipality that was only crossed on a lift still counts as visited.',
       },
       {
-        question: 'Why can I see the routes only as a picture?',
-        answer: 'The exact GPS data stays private. The picture "All routes" in the menu still shows every tour at a glance. One pixel covers about 230 meters.',
+        question: 'Why can I not see the routes in more detail?',
+        answer:
+          'The exact GPS data stays private. That is why "All routes" in the menu puts a rough picture of all tours on the map. One pixel covers about 100 meters, and the picture is hidden up close.',
       },
       {
         question: 'Where do the borders and the terrain come from?',

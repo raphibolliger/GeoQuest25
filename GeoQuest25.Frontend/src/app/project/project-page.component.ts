@@ -14,8 +14,6 @@ const youTubeId: string | undefined = undefined;
 
 const projectTexts: Record<Language, ProjectTexts> = { de: germanProjectTexts, en: englishProjectTexts };
 
-const mostNewMunicipalitiesPerYear = Math.max(...statistics.visitsByYear.map(({ municipalities }) => municipalities));
-
 @Component({
   selector: 'app-project-page',
   imports: [RouterLink, IconComponent, LanguageSwitchComponent, VideoComponent],
@@ -24,7 +22,6 @@ const mostNewMunicipalitiesPerYear = Math.max(...statistics.visitsByYear.map(({ 
 export class ProjectPageComponent {
   protected readonly youTubeId = youTubeId;
   protected readonly sports = mostFrequentFirst(statistics.activitiesBySport);
-  protected readonly years = statistics.visitsByYear.map((visits) => ({ ...visits, share: visits.municipalities / mostNewMunicipalitiesPerYear }));
 
   protected readonly language = inject(LanguageService);
   protected readonly texts = computed(() => projectTexts[this.language.language()]);

@@ -1,6 +1,5 @@
 import { statistics } from '../map-data';
 import { formatDate, formatNumber } from '../shared/format';
-import { newMunicipalitiesIn, newMunicipalitiesUntil } from './milestones';
 import { ProjectTexts } from './project-texts';
 
 const locale = 'de-CH';
@@ -9,15 +8,15 @@ const date = (value: string) => formatDate(value, locale);
 
 export const germanProjectTexts: ProjectTexts = {
   backToMap: 'Zur Karte',
-  title: 'Sportlich in jeder Gemeinde der Schweiz',
-  subtitle: 'und Liechtenstein',
-  why: {
-    title: 'Warum jede Gemeinde?',
-    lead: 'Nach 25 Jahren Handball war plötzlich Schluss. Ein Kreuzbandriss während der Corona-Zeit beendete meine Karriere ungewollt.',
+  idea: {
+    title: 'Projektidee',
+    lead: 'Nach 25 Jahren Handball und einem Kreuzbandriss während der Corona-Zeit entschied ich mich, nicht weiterzuspielen.',
     paragraphs: [
-      'Auf einmal hatte ich viel Zeit und suchte nach Alternativen. So kam ich auf die Idee zu GeoQuest: beim Sport jede Gemeinde der Schweiz und Liechtensteins besuchen.',
-      'Eigentlich ging es mir darum, nicht immer am gleichen Ort unterwegs zu sein. Die unbesuchten Gemeinden waren dafür genau richtig, denn sie gaben mir immer wieder gute Ideen für neue Routen.',
-      `Meine Routen zeichne ich schon seit 2017 mit der Apple Watch auf. 2023 wertete ich zum ersten Mal aus, in welchen Gemeinden ich bereits gewesen war. Am ${date(statistics.latestVisit.date)} kam mit ${statistics.latestVisit.name} die letzte dazu.`,
+      'Plötzlich hatte ich viel Zeit und suchte nach Alternativen. Die Umgebung zu Hause kannte ich von vielen Bike- und Joggingrunden schon fast auswendig. So entstand die Idee, immer wieder neue Routen und Orte zu suchen. 2024 ging es los: Ich umrundete jeden grösseren Schweizer See einmal komplett.',
+      '2025 kam dann die Idee, jede Gemeinde der Schweiz und Liechtensteins einmal zu besuchen. So konnte ich das Sportliche auch gleich mit Software verbinden. Als Grundlage dienten meine Aufzeichnungen, die bis 2017 zurückreichen. Erst seit damals zeichnet meine Sportuhr auch die Routen auf.',
+      `Mein Ziel war, bis Ende 2025 alle Gemeinden abzuschliessen. Diese Herausforderung war dann doch etwas gross, und etliche blieben übrig. Am ${date(statistics.latestVisit.date)} konnte ich mit ${statistics.latestVisit.name} schliesslich die letzte besuchen. Für die Gemeindegrenzen gilt weiterhin der Stand von Anfang 2025.`,
+      'Nicht jede Gemeinde habe ich im Zentrum besucht. Manche habe ich nur kurz gestreift. Und auf mancher Bergfahrt ins hinterste Tal bin ich schon 100 Meter nach der Gemeindegrenze wieder umgekehrt.',
+      'Auch bin ich nicht immer zu Hause gestartet. Oft reiste ich mit dem Zug oder dem Auto in eine Region und absolvierte dort gleich mehrere Touren.',
     ],
   },
   figures: {
@@ -31,19 +30,8 @@ export const germanProjectTexts: ProjectTexts = {
   figuresNote: 'Alle Angaben ohne Liftfahrten.',
   video: {
     title: 'Das Video',
-    description: 'In 90 Sekunden füllt sich die Karte, Gemeinde für Gemeinde, in der Reihenfolge der Besuche.',
     comingSoon: 'Das Video folgt in Kürze',
     play: 'Video abspielen',
-    connectionNote: 'Erst beim Abspielen wird eine Verbindung zu YouTube aufgebaut.',
-  },
-  progress: {
-    title: 'Jahr für Jahr',
-    paragraphs: [
-      `Die erste Aufzeichnung stammt vom ${date(statistics.firstVisit.date)} aus ${statistics.firstVisit.name}. Bis Ende 2023 kamen ${number(newMunicipalitiesUntil(2023))} Gemeinden zusammen.`,
-      `Danach ging es schnell: ${number(newMunicipalitiesIn(2024))} neue Gemeinden im Jahr 2024, ${number(newMunicipalitiesIn(2025))} im Jahr 2025 und die letzten ${number(newMunicipalitiesIn(2026))} im Jahr 2026. Am besten Tag, dem ${date(statistics.recordDay.date)}, waren es ${number(statistics.recordDay.municipalities)}.`,
-      'Die meisten Gemeinden habe ich mit dem Velo erreicht. Dazu kamen Touren zu Fuss, auf dem Snowboard und auf Langlaufski.',
-    ],
-    chartTitle: 'Neue Gemeinden pro Jahr',
   },
   sportsTitle: 'Aktivitäten nach Sportart',
   questions: {

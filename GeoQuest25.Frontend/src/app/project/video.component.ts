@@ -26,9 +26,6 @@ import { ProjectTexts } from './project-texts';
         }
       }
     </div>
-    @if (youTubeId() && !isPlaying()) {
-      <p class="mt-2 text-sm text-muted">{{ texts().connectionNote }}</p>
-    }
   `,
 })
 export class VideoComponent {

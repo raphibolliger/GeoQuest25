@@ -1,6 +1,5 @@
 import { statistics } from '../map-data';
 import { formatDate, formatNumber } from '../shared/format';
-import { newMunicipalitiesIn, newMunicipalitiesUntil } from './milestones';
 import { ProjectTexts } from './project-texts';
 
 const locale = 'en-GB';
@@ -9,15 +8,15 @@ const date = (value: string) => formatDate(value, locale);
 
 export const englishProjectTexts: ProjectTexts = {
   backToMap: 'Back to the map',
-  title: 'Active in every municipality of Switzerland',
-  subtitle: 'and Liechtenstein',
-  why: {
-    title: 'Why every municipality?',
-    lead: 'After 25 years of handball, it was suddenly over. A torn cruciate ligament during the Covid period ended my career, and not by choice.',
+  idea: {
+    title: 'Project idea',
+    lead: 'After 25 years of handball and a torn cruciate ligament during the Covid period, I decided to stop playing.',
     paragraphs: [
-      'All at once I had a lot of time and was looking for alternatives. That gave me the idea for GeoQuest: visiting every municipality of Switzerland and Liechtenstein while doing sports.',
-      'What I really wanted was to avoid always being active in the same place. The unvisited municipalities were just right for that, because they kept giving me good ideas for new routes.',
-      `I have been recording my routes with an Apple Watch since 2017. In 2023 I checked for the first time which municipalities I had already been to. The last one, ${statistics.latestVisit.name}, followed on ${date(statistics.latestVisit.date)}.`,
+      'Suddenly I had a lot of time and was looking for alternatives. After many bike rides and runs, I knew the area around home almost by heart. That led to the idea of always looking for new routes and places. It started in 2024, when I went all the way around every larger Swiss lake once.',
+      'In 2025 came the idea of visiting every municipality of Switzerland and Liechtenstein once. It also let me combine sports with software. The basis was my recordings, which go back to 2017. Only since then has my sports watch recorded the routes as well.',
+      `My goal was to complete all municipalities by the end of 2025. That challenge turned out to be a bit too big, and quite a few were left over. On ${date(statistics.latestVisit.date)} I finally visited the last one, ${statistics.latestVisit.name}. The municipal borders are still those from the beginning of 2025.`,
+      'I did not visit every municipality in its center. Some I only touched briefly. And on some climbs to the far end of a mountain valley, I turned around just 100 meters after the municipal border.',
+      'I did not always start from home either. I often traveled to a region by train or car and did several tours there.',
     ],
   },
   figures: {
@@ -31,19 +30,8 @@ export const englishProjectTexts: ProjectTexts = {
   figuresNote: 'All figures exclude lift rides.',
   video: {
     title: 'The video',
-    description: 'In 90 seconds the map fills up, one municipality after the other, in the order of the visits. The texts in the video are in German.',
     comingSoon: 'The video is coming soon',
     play: 'Play video',
-    connectionNote: 'A connection to YouTube is only made when you play the video.',
-  },
-  progress: {
-    title: 'Year by year',
-    paragraphs: [
-      `The first recording is from ${date(statistics.firstVisit.date)} in ${statistics.firstVisit.name}. By the end of 2023 there were ${number(newMunicipalitiesUntil(2023))} municipalities.`,
-      `Then things moved fast: ${number(newMunicipalitiesIn(2024))} new municipalities in 2024, ${number(newMunicipalitiesIn(2025))} in 2025 and the last ${number(newMunicipalitiesIn(2026))} in 2026. The best day, ${date(statistics.recordDay.date)}, added ${number(statistics.recordDay.municipalities)}.`,
-      'I reached most municipalities by bike. Others were added on foot, on a snowboard and on cross-country skis.',
-    ],
-    chartTitle: 'New municipalities per year',
   },
   sportsTitle: 'Activities by sport',
   questions: {

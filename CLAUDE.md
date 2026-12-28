@@ -54,7 +54,7 @@ Stack & conventions:
 
 ### Project page
 
-`/projekt`: first the author's story why the project exists (`why`), then figures, video, new municipalities per year, sports, questions and answers, sources. The video is embedded from YouTube (`youtube-nocookie.com`) and connects there only after a click. **As long as `youTubeId` in `project-page.component.ts` is `undefined`, a preview picture says that the video follows.** `public/video-preview.jpg` is the title frame of the video and shows no routes.
+`/projekt`: first the author's story behind the project (`idea`), then the video without any text around it, figures, sports, questions and answers, sources. The video is embedded from YouTube (`youtube-nocookie.com`) and connects there only after a click. **As long as `youTubeId` in `project-page.component.ts` is `undefined`, a preview picture says that the video follows.** `public/video-preview.jpg` is the title frame of the video and shows no routes.
 
 ### Addresses and page metadata
 

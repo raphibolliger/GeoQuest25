@@ -37,11 +37,7 @@ namespace GeoQuest25.Processing
                 ClimbMeters = routes.Sum(route => Math.Round(route.ClimbMeters)),
                 MovingHours = Math.Round(routes.Sum(route => Math.Round(route.MovingSeconds)) / 3600),
                 ActivitiesBySport = VisitHistory.CountBySport(routes),
-                FirstVisit = firstVisits[0],
                 LatestVisit = firstVisits[^1],
-                RecordDay = firstVisits.CountBy(visit => visit.Date).Select(day => new { Date = day.Key, Municipalities = day.Value }).MaxBy(day => day.Municipalities),
-                VisitsByYear = Enumerable.Range(firstVisits[0].Date.Year, firstVisits[^1].Date.Year - firstVisits[0].Date.Year + 1)
-                    .Select(year => new { Year = year, Municipalities = firstVisits.Count(visit => visit.Date.Year == year) }),
             };
         }
 

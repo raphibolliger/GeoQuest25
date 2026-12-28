@@ -7,7 +7,7 @@ export interface EntryTexts {
 }
 
 export type LoadingStepName = 'app' | 'baseMap' | 'municipalities' | 'drawing';
-export type MapStyleName = 'hiking' | 'plain' | 'satellite' | 'water';
+export type MapStyleName = 'streets' | 'plain' | 'satellite' | 'water';
 export type OverlayName = 'transparent' | 'terrain' | 'planned' | 'position' | 'tracks';
 export type PositionProblem = 'denied' | 'unavailable' | 'timeout';
 export type WorkflowStartState = 'idle' | 'starting' | WorkflowStartResult;

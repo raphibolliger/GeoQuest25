@@ -40,7 +40,7 @@ Stack & conventions:
 
 ### Map page: menu, municipality card, hint
 
-- **Everything is operated from one menu** (`map-menu.component`, button at the top left): map style, overlays, project page, routes picture, language. The only other button on the map is the link "Über das Projekt" next to it. Entries use the `[appMenuEntry]` component inside a native `label` with radio or checkbox, a link or a button. Keyboard shortcuts: `Ctrl+1` plain, `Ctrl+2` hiking, `Ctrl+3` satellite, `Ctrl+4` water, `Ctrl+H` transparent, `Escape` closes the menu.
+- **Everything is operated from one menu** (`map-menu.component`, button at the top left): map style, overlays, project page, routes picture, language. The only other button on the map is the link "Über das Projekt" next to it. Entries use the `[appMenuEntry]` component inside a native `label` with radio or checkbox, a link or a button. Keyboard shortcuts: `Ctrl+1` plain, `Ctrl+2` streets (Mapbox Outdoors), `Ctrl+3` satellite, `Ctrl+4` water, `Ctrl+H` transparent, `Escape` closes the menu.
 - **Clicking a municipality** opens `municipality-card.component` (right on desktop, bottom on a phone): first visit with sport, distance and new municipalities of that tour, number of activities per sport, last visit. All of it comes from the GeoJSON properties, which `MapDataExporter.cs` writes; `municipality.ts` is the counterpart, so change both together. The selection works by name; the names are unique in the data.
 - **On phones** (`width < 40rem`) the map moves up if the card would cover the clicked municipality, and the zoom buttons are hidden.
 - **The hint** at the bottom is shown until the first click on the map (`localStorage` `hintSeen`).

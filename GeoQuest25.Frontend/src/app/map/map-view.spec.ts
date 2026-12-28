@@ -8,7 +8,7 @@ describe('MapView', () => {
 
   it.each([
     ['1', 'plain'],
-    ['2', 'hiking'],
+    ['2', 'streets'],
     ['3', 'satellite'],
     ['4', 'water'],
   ])('selects the map style with Ctrl+%s', (key, mapStyle) => {
@@ -26,6 +26,6 @@ describe('MapView', () => {
 
   it('ignores keys without Ctrl', () => {
     view.applyShortcut(new KeyboardEvent('keydown', { key: '3' }));
-    expect(view.mapStyle()).toBe('hiking');
+    expect(view.mapStyle()).toBe('streets');
   });
 });

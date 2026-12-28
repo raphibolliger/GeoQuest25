@@ -15,7 +15,7 @@ import { RoutesSecretDialogComponent } from './routes-secret-dialog.component';
 import { WorkflowDialogComponent } from './workflow-dialog.component';
 
 const mapStyles: { name: MapStyleName; icon: IconName }[] = [
-  { name: 'hiking', icon: 'hikingMap' },
+  { name: 'streets', icon: 'streetMap' },
   { name: 'plain', icon: 'plainMap' },
   { name: 'satellite', icon: 'satellite' },
   { name: 'water', icon: 'water' },

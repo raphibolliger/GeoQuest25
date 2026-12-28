@@ -2,12 +2,12 @@ import { Injectable, resource, signal, WritableSignal } from '@angular/core';
 import { MapStyleName, OverlayName } from '../shared/texts';
 import { locate } from './position';
 
-const mapStyleShortcuts: Partial<Record<string, MapStyleName>> = { 1: 'plain', 2: 'hiking', 3: 'satellite', 4: 'water' };
+const mapStyleShortcuts: Partial<Record<string, MapStyleName>> = { 1: 'plain', 2: 'streets', 3: 'satellite', 4: 'water' };
 const transparentShortcut = 'h';
 
 @Injectable({ providedIn: 'root' })
 export class MapView {
-  readonly mapStyle = signal<MapStyleName>('hiking');
+  readonly mapStyle = signal<MapStyleName>('streets');
   readonly overlays: Readonly<Record<OverlayName, WritableSignal<boolean>>> = {
     transparent: signal(false),
     terrain: signal(false),

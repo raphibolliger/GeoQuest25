@@ -16,7 +16,7 @@ export const englishTexts: Texts = {
     progress: (visited, total) => `${visited} of ${total} municipalities visited`,
     mapStylesTitle: 'Map',
     mapStyles: {
-      hiking: { title: 'Hiking map', description: 'Trails, contour lines and place names' },
+      streets: { title: 'Street map', description: 'Standard map with roads and place names' },
       plain: { title: 'Plain', description: 'Light background that puts the municipalities first' },
       satellite: { title: 'Satellite', description: 'Aerial imagery with roads and place names' },
       water: { title: 'Water', description: 'Highlights rivers, streams and lakes' },

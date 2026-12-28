@@ -52,7 +52,7 @@ const transparentOpacity = 0.2;
 const selectedOpacity = 0.8;
 
 const mapStyleUrls: Record<MapStyleName, string> = {
-  hiking: 'mapbox://styles/mapbox/outdoors-v12',
+  streets: 'mapbox://styles/mapbox/outdoors-v12',
   plain: lightStyleUrl,
   satellite: 'mapbox://styles/mapbox/satellite-streets-v12',
   water: lightStyleUrl,

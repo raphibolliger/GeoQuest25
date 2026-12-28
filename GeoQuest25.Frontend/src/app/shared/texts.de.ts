@@ -16,7 +16,7 @@ export const germanTexts: Texts = {
     progress: (visited, total) => `${visited} von ${total} Gemeinden besucht`,
     mapStylesTitle: 'Karte',
     mapStyles: {
-      hiking: { title: 'Wanderkarte', description: 'Wege, Höhenlinien und Ortsnamen' },
+      streets: { title: 'Strassenkarte', description: 'Standardkarte mit Strassen und Ortsnamen' },
       plain: { title: 'Schlicht', description: 'Heller Hintergrund, die Gemeinden stehen im Vordergrund' },
       satellite: { title: 'Satellit', description: 'Luftbild mit Strassen und Ortsnamen' },
       water: { title: 'Gewässer', description: 'Hebt Flüsse, Bäche und Seen hervor' },

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using GeoQuest25.Processing.Activities;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.Simplify;
 
@@ -16,21 +17,15 @@ namespace GeoQuest25.Processing.Video
             Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
         };
 
-        public static void Export(Municipality[] municipalities, GpxFile[] recordedActivities, string outputFilePath)
+        public static void Export(Municipality[] municipalities, ActivityRoute[] routes, VisitHistory history, string outputFilePath)
         {
-            var areaFinder = new AreaFinder(municipalities);
-            var routes = recordedActivities
-                .AsParallel()
-                .Select(activity => ActivityRoute.Build(activity, areaFinder))
-                .ToArray()
-                .OrderBy(route => route.Start)
-                .ToArray();
-            var firstVisits = FindFirstVisits(municipalities, routes);
+            if (routes.FirstOrDefault(route => route.Sport == Sport.Other) is { } unknown)
+                throw new ApplicationException($"The activity of {unknown.Start} has an unknown sport. Add it to {nameof(Sports)} and to the video.");
 
             var journey = new
             {
                 Areas = municipalities.Select(DescribeArea),
-                Activities = routes.Select(route => DescribeActivity(route, firstVisits.GetValueOrDefault(route, []))),
+                Activities = routes.Select(route => DescribeActivity(route, history.FirstVisitsOn(route))),
             };
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputFilePath)!);
@@ -38,51 +33,23 @@ namespace GeoQuest25.Processing.Video
             JsonSerializer.Serialize(file, journey, JsonOptions);
         }
 
-        private static Dictionary<ActivityRoute, Crossing[]> FindFirstVisits(Municipality[] municipalities, ActivityRoute[] routes)
+        private static object DescribeArea(Municipality municipality) => new
         {
-            var indexByName = municipalities.Select((municipality, index) => (municipality.Name, index)).ToDictionary(entry => entry.Name, entry => entry.index);
-            var visitedAreas = new HashSet<int>();
-            var firstVisits = new Dictionary<ActivityRoute, Crossing[]>(ReferenceEqualityComparer.Instance);
-
-            foreach (var route in routes)
-            {
-                var newVisits = route.Crossings.SelectMany(WithSharedTerritories).Where(crossing => visitedAreas.Add(crossing.Area)).ToArray();
-                if (newVisits.Length > 0)
-                    firstVisits.Add(route, newVisits);
-            }
-
-            if (visitedAreas.Count < municipalities.Length)
-                Console.WriteLine($"Not visited yet: {string.Join(", ", municipalities.Where((_, index) => !visitedAreas.Contains(index)).Select(m => m.Name))}");
-
-            return firstVisits;
-
-            IEnumerable<Crossing> WithSharedTerritories(Crossing crossing) =>
-                SharedTerritories.TerritoriesOf(municipalities[crossing.Area].Name)
-                    .Select(territory => crossing with { Area = indexByName[territory] })
-                    .Prepend(crossing);
-        }
-
-        private static object DescribeArea(Municipality municipality)
-        {
-            var attributes = municipality.Feature.Attributes;
-            return new
-            {
-                municipality.Name,
-                Country = attributes["ICC"].ToString(),
-                Canton = int.TryParse(attributes["KANTONSNUM"]?.ToString(), out var canton) ? canton : (int?)null,
-                IsMunicipality = attributes["OBJEKTART"].ToString() == "Gemeindegebiet",
-                Rings = RingsOf(municipality.SwissGeometry)
-                    .Select(ring => FlattenPositions(Simplify(ring.Coordinates, AreaToleranceMeters)))
-                    .Where(ring => ring.Length >= 6),
-            };
-        }
+            municipality.Name,
+            municipality.Country,
+            municipality.Canton,
+            municipality.IsMunicipality,
+            Rings = RingsOf(municipality.SwissGeometry)
+                .Select(ring => FlattenPositions(Simplify(ring.Coordinates, AreaToleranceMeters)))
+                .Where(ring => ring.Length >= 6),
+        };
 
         private static object DescribeActivity(ActivityRoute route, Crossing[] newVisits)
         {
             var toleranceMeters = newVisits.Length > 0 ? TourToleranceMeters : OtherRouteToleranceMeters;
             return new
             {
-                Date = DateOnly.FromDateTime(route.Start),
+                route.Date,
                 route.Sport,
                 Meters = Math.Round(route.Meters),
                 ClimbMeters = Math.Round(route.ClimbMeters),

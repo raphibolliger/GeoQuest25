@@ -2,51 +2,63 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>GeoQuest25</title>
+    <title>GeoQuest</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ececec" />
+    <meta name="theme-color" content="#070b14" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="GeoQuest25" />
-    <meta name="description" content="Map of all Swiss municipalities, visited and still to go, with all recorded routes." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://raphibolliger.github.io/GeoQuest25/" />
-    <meta property="og:title" content="GeoQuest25" />
-    <meta property="og:description" content="Map of all Swiss municipalities, visited and still to go, with all recorded routes." />
-    <meta property="og:image" content="https://raphibolliger.github.io/GeoQuest25/assets/routes-map.jpg" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1920" />
-    <meta property="og:image:height" content="1080" />
-    <meta property="og:image:alt" content="Map of Switzerland with all recorded routes" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="apple-mobile-web-app-title" content="GeoQuest" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script>
+      {
+        const language = localStorage.getItem("language") ?? navigator.language;
+        document.documentElement.lang = language.startsWith("de") ? "de" : "en";
+      }
+    </script>
+    <style>
+      html:lang(de) [data-language="en"],
+      html:lang(en) [data-language="de"] {
+        display: none;
+      }
+    </style>
   </head>
   <body>
     <app-root>
       <div class="fixed inset-0 grid place-items-center p-4 pointer-events-none">
-        <div class="grid w-64 gap-3 rounded bg-white p-4 shadow" role="status">
-          <div class="font-semibold">Loading map</div>
-          <div class="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-2 gap-y-1">
-            <span class="size-5 animate-spin rounded-full border-2 border-gray-200 border-t-blue-500"></span>
+        <div class="grid w-72 gap-3 rounded-2xl bg-panel p-5 text-white shadow-xl" role="status">
+          <div class="font-semibold">
+            <span data-language="de">Karte wird geladen</span>
+            <span data-language="en">Loading map</span>
+          </div>
+          <div class="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 gap-y-1">
+            <span class="size-5 animate-spin rounded-full border-2 border-white/20 border-t-gold"></span>
             <span>App</span>
           </div>
-          <div class="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-2 gap-y-1">
-            <span class="size-5 rounded-full border-2 border-gray-200"></span>
-            <span class="text-gray-400">Base map</span>
+          <div class="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 gap-y-1">
+            <span class="size-5 rounded-full border-2 border-white/20"></span>
+            <span class="text-muted">
+              <span data-language="de">Hintergrundkarte</span>
+              <span data-language="en">Base map</span>
+            </span>
           </div>
-          <div class="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-2 gap-y-1">
-            <span class="size-5 rounded-full border-2 border-gray-200"></span>
-            <span class="text-gray-400">Municipalities</span>
+          <div class="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 gap-y-1">
+            <span class="size-5 rounded-full border-2 border-white/20"></span>
+            <span class="text-muted">
+              <span data-language="de">Gemeinden</span>
+              <span data-language="en">Municipalities</span>
+            </span>
           </div>
-          <div class="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-2 gap-y-1">
-            <span class="size-5 rounded-full border-2 border-gray-200"></span>
-            <span class="text-gray-400">Drawing</span>
+          <div class="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 gap-y-1">
+            <span class="size-5 rounded-full border-2 border-white/20"></span>
+            <span class="text-muted">
+              <span data-language="de">Zeichnen</span>
+              <span data-language="en">Drawing</span>
+            </span>
           </div>
         </div>
       </div>

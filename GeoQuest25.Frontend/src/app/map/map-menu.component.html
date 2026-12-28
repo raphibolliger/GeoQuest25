@@ -1,0 +1,84 @@
+<div class="fixed top-[calc(env(safe-area-inset-top)+1rem)] left-[calc(env(safe-area-inset-left)+1rem)] flex gap-2">
+  <button
+    #openButton
+    type="button"
+    class="grid size-12 cursor-pointer place-items-center rounded-2xl bg-panel text-white shadow-lg hover:bg-panel-hover focus-visible:outline-2 focus-visible:outline-gold"
+    [attr.aria-label]="texts().menu.open"
+    [attr.aria-expanded]="isOpen()"
+    aria-controls="map-menu"
+    (click)="open()"
+  >
+    <app-icon name="menu" class="size-7" />
+  </button>
+  <a
+    routerLink="/projekt"
+    class="flex h-12 items-center rounded-2xl bg-panel px-4 font-semibold text-white shadow-lg hover:bg-panel-hover focus-visible:outline-2 focus-visible:outline-gold"
+  >
+    {{ texts().menu.aboutProject }}
+  </a>
+</div>
+
+@if (isOpen()) {
+  <div class="fixed inset-0 bg-night/50 sm:hidden" (click)="close()"></div>
+}
+
+<nav
+  id="map-menu"
+  class="fixed inset-y-0 left-0 grid w-[min(88vw,24rem)] -translate-x-full grid-cols-[minmax(0,1fr)] content-start gap-5 overflow-y-auto overscroll-contain bg-panel text-white transition-transform duration-200 motion-reduce:transition-none data-open:translate-x-0 data-open:shadow-2xl pt-[calc(env(safe-area-inset-top)+1rem)] pr-3 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pl-[calc(env(safe-area-inset-left)+0.75rem)]"
+  [attr.data-open]="isOpen() ? '' : null"
+  [attr.inert]="isOpen() ? null : ''"
+>
+  <header class="flex items-center gap-3 pl-3">
+    <div class="flex min-w-0 flex-1 items-center gap-3" (appLongPress)="secretDialog.open()">
+      <img src="favicon.svg" alt="" class="size-11 rounded-xl" draggable="false" />
+      <div class="grid min-w-0 flex-1 gap-0.5">
+        <span class="text-lg font-bold">GeoQuest</span>
+        <span class="text-[0.8125rem] leading-tight text-gold">{{ progress() }}</span>
+      </div>
+    </div>
+    <button
+      #closeButton
+      type="button"
+      class="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold"
+      [attr.aria-label]="texts().close"
+      (click)="close()"
+    >
+      <app-icon name="close" class="size-6" />
+    </button>
+  </header>
+
+  <fieldset>
+    <legend class="menu-title">{{ texts().menu.mapStylesTitle }}</legend>
+    @for (mapStyle of mapStyles; track mapStyle.name) {
+      <label [appMenuEntry]="texts().menu.mapStyles[mapStyle.name]" [icon]="mapStyle.icon">
+        <input type="radio" name="map-style" class="menu-radio" [value]="mapStyle.name" [checked]="view.mapStyle() === mapStyle.name" (change)="view.mapStyle.set(mapStyle.name)" />
+      </label>
+    }
+  </fieldset>
+
+  <section>
+    <h2 class="menu-title">{{ texts().menu.moreTitle }}</h2>
+    <a [appMenuEntry]="texts().menu.project" icon="project" routerLink="/projekt"></a>
+    @if (routesAccess.canStartWorkflow()) {
+      <button type="button" [appMenuEntry]="texts().menu.updateData" icon="update" (click)="workflowDialog.open()"></button>
+    }
+    <div class="flex items-center gap-3.5 px-3 py-2">
+      <app-icon name="language" class="size-6 text-muted" />
+      <span class="flex-1 text-[0.9375rem] font-medium">{{ texts().menu.language }}</span>
+      <app-language-switch />
+    </div>
+  </section>
+
+  <fieldset>
+    <legend class="menu-title">{{ texts().menu.overlaysTitle }}</legend>
+    @for (overlay of overlays(); track overlay.name) {
+      @let isShown = view.overlays[overlay.name];
+      <label [appMenuEntry]="texts().menu.overlays[overlay.name]" [icon]="overlay.icon">
+        <input type="checkbox" role="switch" class="menu-switch" [checked]="isShown()" (change)="isShown.set(!isShown())" />
+      </label>
+    }
+  </fieldset>
+</nav>
+
+<app-routes-secret-dialog #secretDialog />
+<app-workflow-dialog #workflowDialog />

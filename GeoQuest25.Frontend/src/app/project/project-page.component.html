@@ -1,0 +1,81 @@
+<div class="min-h-dvh bg-night text-white">
+  <header class="sticky top-0 z-10 border-b border-white/10 bg-night/90 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5">
+      <a routerLink="/" class="flex items-center gap-2 rounded-xl py-2 pr-3 pl-1 font-medium hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold">
+        <app-icon name="back" class="size-6" />
+        {{ texts().backToMap }}
+      </a>
+      <app-language-switch />
+    </div>
+  </header>
+
+  <main class="mx-auto grid max-w-5xl gap-16 px-4 pt-10 pb-[calc(env(safe-area-inset-bottom)+4rem)] sm:gap-24 sm:pt-16 [&_h2]:text-2xl [&_h2]:font-bold sm:[&_h2]:text-3xl">
+    <section class="mx-auto grid max-w-2xl gap-4 text-lg leading-relaxed">
+      <h1 class="text-4xl font-extrabold sm:text-6xl">{{ texts().idea.title }}</h1>
+      <p class="text-xl leading-snug font-semibold text-gold sm:text-2xl">{{ texts().idea.lead }}</p>
+      @for (paragraph of texts().idea.paragraphs; track $index) {
+        <p>{{ paragraph }}</p>
+      }
+    </section>
+
+    <app-video [texts]="texts().video" [youTubeId]="youTubeId" />
+
+    <app-photo-show [texts]="texts().photos" />
+
+    <section class="grid gap-3">
+      <dl class="grid grid-cols-2 gap-3 md:grid-cols-3">
+        @for (figure of figures(); track figure.label) {
+          <div class="flex flex-col-reverse rounded-2xl bg-panel p-4 text-center sm:p-6">
+            <dt class="text-sm text-muted sm:text-base">{{ figure.label }}</dt>
+            <dd class="text-2xl font-extrabold sm:text-4xl">{{ language.formatNumber(figure.value) }}</dd>
+          </div>
+        }
+      </dl>
+      <p class="mx-auto max-w-2xl text-center text-sm text-balance text-muted">{{ texts().figuresNote }}</p>
+    </section>
+
+    <section class="grid gap-4">
+      <h2>{{ texts().sportsTitle }}</h2>
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        @for (entry of sports; track entry.sport) {
+          <li class="flex items-center gap-3 rounded-2xl bg-panel p-4">
+            <app-icon class="size-8 text-gold" [name]="entry.sport" />
+            <span class="grid">
+              <span class="text-lg font-bold">{{ language.formatNumber(entry.activities) }}</span>
+              <span class="text-sm text-muted">{{ language.texts().sports[entry.sport] }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="grid gap-4">
+      <h2>{{ texts().questions.title }}</h2>
+      <div class="grid gap-2">
+        @for (entry of texts().questions.entries; track $index) {
+          <details class="group rounded-2xl bg-panel">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-4 font-semibold hover:bg-panel-hover focus-visible:outline-2 focus-visible:outline-gold [&::-webkit-details-marker]:hidden"
+            >
+              {{ entry.question }}
+              <app-icon name="expand" class="size-6 text-gold transition-transform group-open:rotate-180" />
+            </summary>
+            <p class="max-w-3xl px-4 pb-4 leading-relaxed text-muted">{{ entry.answer }}</p>
+          </details>
+        }
+      </div>
+    </section>
+
+    <section class="grid gap-4">
+      <h2>{{ texts().sources.title }}</h2>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        @for (source of texts().sources.entries; track source.name) {
+          <li class="grid">
+            <a class="w-fit font-semibold underline decoration-gold underline-offset-4" [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
+            <span class="text-sm text-muted">{{ source.description }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </main>
+</div>

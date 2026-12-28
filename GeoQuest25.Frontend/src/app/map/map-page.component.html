@@ -1,0 +1,99 @@
+<mgl-map
+  class="fixed inset-0"
+  [style]="mapStyleUrl()"
+  [bounds]="switzerland"
+  [fitBoundsOptions]="{ padding: 24 }"
+  [antialias]="true"
+  [attributionControl]="false"
+  [cursorStyle]="pointsAtMunicipality() ? 'pointer' : undefined"
+  (mapLoad)="onLoad($event.target)"
+  (mapResize)="onResize()"
+  (mapClick)="menu.close(); dismissHint()"
+  (idle)="onIdle()"
+>
+  <mgl-raster-dem-source [id]="terrainDemSource.id" [tiles]="terrainDemSource.tiles" [encoding]="'terrarium'" [tileSize]="512" [maxzoom]="14"></mgl-raster-dem-source>
+  <mgl-control mglAttribution position="bottom-right" [customAttribution]="terrainDemSource.attribution"></mgl-control>
+  <mgl-control mglNavigation position="bottom-right"></mgl-control>
+
+  <mgl-layer id="routes-start" type="background" [layout]="{ visibility: 'none' }"></mgl-layer>
+  <mgl-layer id="routes-end" type="background" [layout]="{ visibility: 'none' }"></mgl-layer>
+
+  @if (visited(); as visited) {
+    <mgl-geojson-source id="visited" [data]="visited"></mgl-geojson-source>
+    <mgl-layer
+      id="visited"
+      before="routes-start"
+      source="visited"
+      [type]="'fill'"
+      [paint]="visitedPaint()"
+      (layerClick)="onMunicipalityClick($event)"
+      (layerMouseEnter)="pointsAtMunicipality.set(true)"
+      (layerMouseLeave)="pointsAtMunicipality.set(false)"
+    ></mgl-layer>
+    <mgl-layer id="visited-line" before="routes-start" source="visited" [type]="'line'" [paint]="municipalityBorderPaint"></mgl-layer>
+  }
+
+  @if (todo(); as todo) {
+    <mgl-geojson-source id="todo" [data]="todo"></mgl-geojson-source>
+    <mgl-layer
+      id="todo"
+      before="routes-start"
+      source="todo"
+      [type]="'fill'"
+      [paint]="todoPaint()"
+      (layerClick)="onMunicipalityClick($event)"
+      (layerMouseEnter)="pointsAtMunicipality.set(true)"
+      (layerMouseLeave)="pointsAtMunicipality.set(false)"
+    ></mgl-layer>
+    <mgl-layer id="todo-line" before="routes-start" source="todo" [type]="'line'" [paint]="municipalityBorderPaint"></mgl-layer>
+  }
+
+  @if (view.overlays.tracks() && tracksUrl(); as url) {
+    <mgl-vector-source id="tracks" [url]="url"></mgl-vector-source>
+    <mgl-layer id="tracks-line" before="routes-end" source="tracks" sourceLayer="tracks" [type]="'line'" [paint]="tracksPaint" [layout]="routeLineLayout"></mgl-layer>
+  }
+
+  @if (plannedRoutes(); as routes) {
+    <mgl-geojson-source id="planned-routes" [data]="routes"></mgl-geojson-source>
+    <mgl-layer id="planned-routes-line" before="routes-end" source="planned-routes" [type]="'line'" [paint]="plannedRoutesPaint" [layout]="routeLineLayout"></mgl-layer>
+  }
+
+  @if (selectedFeature(); as selected) {
+    <mgl-geojson-source id="selected" [data]="selected"></mgl-geojson-source>
+    <mgl-layer id="selected" source="selected" [type]="'fill'" [paint]="selectedPaint"></mgl-layer>
+    <mgl-layer id="selected-line" source="selected" [type]="'line'" [paint]="municipalityBorderPaint"></mgl-layer>
+  }
+
+  @if (position(); as position) {
+    <mgl-marker [lngLat]="position">
+      <div class="size-5 rounded-full border-3 border-white bg-[#4285f4] shadow"></div>
+    </mgl-marker>
+  }
+</mgl-map>
+
+@if (!menu.isOpen() && note(); as note) {
+  <p
+    class="pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+3rem)] mx-auto w-fit max-w-xl rounded-2xl bg-panel px-5 py-3 text-center text-balance text-white shadow-xl"
+  >
+    {{ note }}
+  </p>
+}
+
+@if (selectedMunicipality(); as municipality) {
+  <app-municipality-card [municipality]="municipality" [isPlanned]="plannedMunicipalities().includes(municipality.name)" (closed)="closeMunicipality()" />
+}
+
+@if (positionProblem(); as problem) {
+  <p
+    class="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+3rem)] mx-auto w-fit max-w-md rounded-2xl border border-red-400 bg-panel px-5 py-3 text-center text-white shadow-xl"
+    role="alert"
+  >
+    {{ problem }}
+  </p>
+}
+
+<app-map-menu #menu />
+
+@if (loadingSteps(); as steps) {
+  <app-loading-card [steps]="steps" (retry)="retryLoading()" />
+}

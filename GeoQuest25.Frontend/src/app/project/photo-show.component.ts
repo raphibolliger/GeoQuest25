@@ -1,5 +1,6 @@
 import { Component, computed, effect, input, signal } from '@angular/core';
 import { IconComponent } from '../shared/icon.component';
+import { mixPhotos } from './photo-order';
 import { ProjectTexts } from './project-texts';
 
 export const photoCount = 23;
@@ -31,12 +32,13 @@ export class PhotoShowComponent {
   readonly texts = input.required<ProjectTexts['photos']>();
 
   protected readonly isRunning = signal(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  readonly #order = mixPhotos(photoCount);
   readonly #position = signal(0);
   readonly #lastLoadedPosition = signal(-1);
 
   protected readonly photos = computed(() => {
     const current = this.#position();
-    return [current - 1, current, current + 1].filter((position) => position >= 0).map((position) => ({ position, url: photoUrl(position), isNext: position > current }));
+    return [current - 1, current, current + 1].filter((position) => position >= 0).map((position) => ({ position, url: this.#photoUrl(position), isNext: position > current }));
   });
 
   constructor() {
@@ -52,9 +54,9 @@ export class PhotoShowComponent {
   protected onLoad(position: number): void {
     this.#lastLoadedPosition.update((lastPosition) => Math.max(lastPosition, position));
   }
-}
 
-function photoUrl(position: number): string {
-  const number = (position % photoCount) + 1;
-  return `photos/${String(number).padStart(2, '0')}.webp`;
+  #photoUrl(position: number): string {
+    const number = this.#order[position % photoCount];
+    return `photos/${String(number).padStart(2, '0')}.webp`;
+  }
 }

@@ -2,7 +2,7 @@ using NetTopologySuite.Geometries;
 using NetTopologySuite.Geometries.Prepared;
 using NetTopologySuite.Index.Strtree;
 
-namespace GeoQuest25.Processing.Video
+namespace GeoQuest25.Processing.Activities
 {
     public sealed class AreaFinder
     {
@@ -28,6 +28,16 @@ namespace GeoQuest25.Processing.Video
                 envelope.ExpandToInclude(point.Coordinate);
 
             return _areas.Query(envelope).OrderBy(area => area.Geometry.Geometry.Area).ToArray();
+        }
+
+        public IEnumerable<int> FindAreas(Point[] points)
+        {
+            var candidates = FindCandidatesWithEnclavesFirst(points);
+            return points
+                .Select(point => Array.Find(candidates, candidate => candidate.Contains(point)))
+                .OfType<Area>()
+                .Select(area => area.Index)
+                .Distinct();
         }
 
         public sealed record Area(int Index, Envelope Envelope, IPreparedGeometry Geometry)

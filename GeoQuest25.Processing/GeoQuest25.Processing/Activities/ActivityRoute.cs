@@ -1,6 +1,6 @@
 using NetTopologySuite.Geometries;
 
-namespace GeoQuest25.Processing.Video
+namespace GeoQuest25.Processing.Activities
 {
     public sealed record Crossing(int Area, double Meters);
 
@@ -17,7 +17,17 @@ namespace GeoQuest25.Processing.Video
         public required CoordinateM[][] Lines { get; init; }
         public required Crossing[] Crossings { get; init; }
 
-        public static ActivityRoute Build(GpxFile activity, AreaFinder areaFinder)
+        public DateOnly Date => DateOnly.FromDateTime(Start);
+
+        public static ActivityRoute[] BuildAll(GpxFile[] activities, AreaFinder areaFinder) =>
+            activities
+                .AsParallel()
+                .Select(activity => Build(activity, areaFinder))
+                .ToArray()
+                .OrderBy(route => route.Start)
+                .ToArray();
+
+        private static ActivityRoute Build(GpxFile activity, AreaFinder areaFinder)
         {
             var points = activity.Points;
             var sport = Sports.Of(activity);

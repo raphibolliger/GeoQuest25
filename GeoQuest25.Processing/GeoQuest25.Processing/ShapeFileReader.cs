@@ -107,7 +107,8 @@ namespace GeoQuest25.Processing
         public required string Name { get; init; }
         public required Feature Feature { get; init; }
         public required Geometry SwissGeometry { get; init; }
-        public DateOnly? FirstVisit { get; set; }
-        public bool IsPlanned { get; set; }
+        public string Country => Feature.Attributes["ICC"].ToString()!;
+        public int? Canton => int.TryParse(Feature.Attributes["KANTONSNUM"]?.ToString(), out var canton) ? canton : null;
+        public bool IsMunicipality => Feature.Attributes["OBJEKTART"].ToString() == "Gemeindegebiet";
     }
 }

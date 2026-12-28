@@ -1,4 +1,4 @@
-namespace GeoQuest25.Processing.Video
+namespace GeoQuest25.Processing.Activities
 {
     public enum Sport
     {
@@ -10,6 +10,7 @@ namespace GeoQuest25.Processing.Video
         CrossCountrySkiing,
         Swimming,
         Rowing,
+        Other,
     }
 
     public static class Sports
@@ -39,7 +40,7 @@ namespace GeoQuest25.Processing.Video
             foreach (var (namePart, sportByName) in SportsWithoutGpxType)
                 if (activity.Name.Contains(namePart)) return sportByName;
 
-            throw new ApplicationException($"Unknown sport \"{activity.Type}\" in activity \"{activity.Name}\".");
+            return Sport.Other;
         }
 
         public static bool UsesLifts(this Sport sport) => sport is Sport.Snowboarding;

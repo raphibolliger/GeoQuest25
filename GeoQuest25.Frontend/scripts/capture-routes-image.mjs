@@ -8,10 +8,11 @@ import {
   municipalityBorderPaint,
   municipalityOpacity,
   routeLineLayout,
+  switzerlandBounds,
   todoColor,
   tracksPaint,
   visitedColor,
-} from '../src/app/map-appearance.ts';
+} from '../src/app/map/map-appearance.ts';
 
 const projectDirectory = resolve(import.meta.dirname, '..');
 const mapboxDirectory = join(projectDirectory, 'node_modules/mapbox-gl/dist');
@@ -26,7 +27,7 @@ const softwareRenderingArgs = ['--use-gl=angle', '--use-angle=swiftshader-webgl'
 const mapOptions = {
   accessToken: mapboxAccessToken,
   style: lightStyleUrl,
-  bounds: [5.956, 45.818, 10.492, 47.808],
+  bounds: switzerlandBounds,
   fitBoundsOptions: { padding: 60 },
   antialias: true,
 };
@@ -73,7 +74,7 @@ async function findAssetUrls(siteUrl) {
 async function drawMapInPage({ mapOptions, layers, assetUrls, drawingTimeoutSeconds }) {
   const loadGeoJson = async (url) => (await fetch(url)).json();
   const [visited, todo] = await Promise.all([loadGeoJson(assetUrls.visited), loadGeoJson(assetUrls.todo)]);
-  document.querySelector('#visited-count').textContent = `${visited.features.length.toLocaleString('de-CH')} municipalities visited`;
+  document.querySelector('#visited-count').textContent = `GeoQuest: ${visited.features.length.toLocaleString('de-CH')} Gemeinden`;
 
   const map = new mapboxgl.Map({ container: 'map', ...mapOptions });
   const mapErrors = [];

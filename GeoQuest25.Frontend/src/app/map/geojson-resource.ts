@@ -1,11 +1,12 @@
 import { resource, ResourceRef, Signal, signal } from '@angular/core';
+import { Municipality, MunicipalityCollection } from './municipality';
 
-export type GeoJsonResourceRef = ResourceRef<GeoJSON.FeatureCollection | undefined> & {
+export type GeoJsonResourceRef<Properties extends Municipality> = ResourceRef<MunicipalityCollection<Properties> | undefined> & {
   readonly loadedBytes: Signal<number>;
   readonly totalBytes: number;
 };
 
-export function geoJsonResource(url: string, totalBytes: number): GeoJsonResourceRef {
+export function geoJsonResource<Properties extends Municipality>({ url, bytes }: { url: string; bytes: number }): GeoJsonResourceRef<Properties> {
   const loadedBytes = signal(0);
   const geoJson = resource({
     loader: async ({ abortSignal }) => {
@@ -22,8 +23,8 @@ export function geoJsonResource(url: string, totalBytes: number): GeoJsonResourc
           },
         }),
       );
-      return (await new Response(countedBody).json()) as GeoJSON.FeatureCollection;
+      return (await new Response(countedBody).json()) as MunicipalityCollection<Properties>;
     },
   });
-  return Object.assign(geoJson, { loadedBytes: loadedBytes.asReadonly(), totalBytes });
+  return Object.assign(geoJson, { loadedBytes: loadedBytes.asReadonly(), totalBytes: bytes });
 }

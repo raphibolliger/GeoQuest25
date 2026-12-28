@@ -57,20 +57,24 @@ jobs:
           GitHub__DispatchToken: ${{ secrets.GH_DISPATCH_TOKEN }}
         run: dotnet run --project GeoQuest25.Processing --configuration Release
 
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
       - name: Build Angular App
+        working-directory: GeoQuest25.Frontend
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
-          cd GeoQuest25.Frontend
           npm install
-          npm run build -- --base-href=/GeoQuest25/
+          npm run build -- --base-href="$BASE_PATH/"
 
       - name: Capture routes image
         continue-on-error: true
         timeout-minutes: 3
         working-directory: GeoQuest25.Frontend
         run: npm run capture-routes-image
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

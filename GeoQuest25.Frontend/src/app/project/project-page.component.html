@@ -1,0 +1,116 @@
+<div class="min-h-dvh bg-night text-white">
+  <header class="sticky top-0 z-10 border-b border-white/10 bg-night/90 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5">
+      <a routerLink="/" class="flex items-center gap-2 rounded-xl py-2 pr-3 pl-1 font-medium hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold">
+        <app-icon name="back" class="size-6" />
+        {{ texts().backToMap }}
+      </a>
+      <app-language-switch />
+    </div>
+  </header>
+
+  <main class="mx-auto grid max-w-5xl gap-16 px-4 pt-10 pb-[calc(env(safe-area-inset-bottom)+4rem)] sm:gap-24 sm:pt-16 [&_h2]:text-2xl [&_h2]:font-bold sm:[&_h2]:text-3xl">
+    <section class="grid gap-8">
+      <div class="grid justify-items-center gap-3 text-center">
+        <svg viewBox="0 0 32 32" class="size-12" aria-hidden="true">
+          <rect width="32" height="32" rx="4" fill="#da291c" />
+          <path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="white" />
+        </svg>
+        <p class="text-lg font-bold text-gold">GeoQuest</p>
+        <h1 class="max-w-3xl text-4xl font-extrabold text-balance sm:text-6xl">{{ texts().title }}</h1>
+        <p class="text-lg text-muted">({{ texts().subtitle }})</p>
+      </div>
+
+      <div class="mx-auto grid max-w-2xl gap-3 text-center text-lg text-balance">
+        @for (paragraph of texts().introduction; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+      </div>
+
+      <div class="grid gap-3">
+        <dl class="grid grid-cols-2 gap-3 md:grid-cols-3">
+          @for (figure of figures(); track figure.label) {
+            <div class="flex flex-col-reverse rounded-2xl bg-panel p-4 text-center sm:p-6">
+              <dt class="text-sm text-muted sm:text-base">{{ figure.label }}</dt>
+              <dd class="text-2xl font-extrabold sm:text-4xl">{{ language.formatNumber(figure.value) }}</dd>
+            </div>
+          }
+        </dl>
+        <p class="text-center text-sm text-muted">{{ texts().figuresNote }}</p>
+      </div>
+    </section>
+
+    <section class="grid gap-4">
+      <h2>{{ texts().video.title }}</h2>
+      <p class="text-muted">{{ texts().video.description }}</p>
+      <app-video [texts]="texts().video" [youTubeId]="youTubeId" />
+    </section>
+
+    <section class="grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div class="grid content-start gap-4">
+        <h2>{{ texts().story.title }}</h2>
+        @for (paragraph of texts().story.paragraphs; track $index) {
+          <p class="leading-relaxed">{{ paragraph }}</p>
+        }
+      </div>
+      <figure class="grid content-start gap-4 rounded-2xl bg-panel p-4 sm:p-6">
+        <figcaption class="font-semibold">{{ texts().story.chartTitle }}</figcaption>
+        <ol class="grid h-64 auto-cols-fr grid-flow-col gap-1.5 sm:gap-2">
+          @for (year of years; track year.year) {
+            <li class="flex flex-col-reverse items-center gap-1 text-xs tabular-nums sm:text-sm">
+              <span class="text-muted"><span class="max-sm:sr-only">20</span><span class="sm:hidden" aria-hidden="true">’</span>{{ year.year % 100 }}</span>
+              <span class="flex w-full flex-1 flex-col-reverse items-center gap-1">
+                <span class="w-full rounded-t bg-gold" [style.height.%]="year.share * 90"></span>
+                <span class="font-semibold">{{ year.municipalities }}</span>
+              </span>
+            </li>
+          }
+        </ol>
+      </figure>
+    </section>
+
+    <section class="grid gap-4">
+      <h2>{{ texts().sportsTitle }}</h2>
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        @for (entry of sports; track entry.sport) {
+          <li class="flex items-center gap-3 rounded-2xl bg-panel p-4">
+            <app-icon class="size-8 text-gold" [name]="entry.sport" />
+            <span class="grid">
+              <span class="text-lg font-bold">{{ language.formatNumber(entry.activities) }}</span>
+              <span class="text-sm text-muted">{{ language.texts().sports[entry.sport] }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="grid gap-4">
+      <h2>{{ texts().questions.title }}</h2>
+      <div class="grid gap-2">
+        @for (entry of texts().questions.entries; track $index) {
+          <details class="group rounded-2xl bg-panel">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-4 font-semibold hover:bg-panel-hover focus-visible:outline-2 focus-visible:outline-gold [&::-webkit-details-marker]:hidden"
+            >
+              {{ entry.question }}
+              <app-icon name="expand" class="size-6 text-gold transition-transform group-open:rotate-180" />
+            </summary>
+            <p class="max-w-3xl px-4 pb-4 leading-relaxed text-muted">{{ entry.answer }}</p>
+          </details>
+        }
+      </div>
+    </section>
+
+    <section class="grid gap-4">
+      <h2>{{ texts().sources.title }}</h2>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        @for (source of texts().sources.entries; track source.name) {
+          <li class="grid">
+            <a class="w-fit font-semibold underline decoration-gold underline-offset-4" [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
+            <span class="text-sm text-muted">{{ source.description }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </main>
+</div>

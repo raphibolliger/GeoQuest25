@@ -1,0 +1,40 @@
+<div class="grid w-72 gap-3 rounded-2xl bg-panel p-5 text-white shadow-xl" role="status">
+  <div class="font-semibold">{{ texts().loading.title }}</div>
+  @for (step of steps(); track step.name) {
+    <div class="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 gap-y-1">
+      @switch (step.state) {
+        @case ("done") {
+          <svg class="size-5 text-gold" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="10" fill="currentColor" />
+            <path d="M6 10.5l2.5 2.5L14 7.5" class="stroke-night" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        }
+        @case ("active") {
+          <span class="size-5 animate-spin rounded-full border-2 border-white/20 border-t-gold"></span>
+        }
+        @case ("failed") {
+          <svg class="size-5 text-red-500" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="10" fill="currentColor" />
+            <path d="M7 7l6 6M13 7l-6 6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        }
+        @default {
+          <span class="size-5 rounded-full border-2 border-white/20"></span>
+        }
+      }
+      <span [class.text-muted]="step.state === 'pending'" [class.text-red-300]="step.state === 'failed'">{{ texts().loading.steps[step.name] }}</span>
+      @if (step.progress; as progress) {
+        <span class="text-sm tabular-nums text-muted">{{ progress.percent }} %</span>
+        <div class="col-span-2 col-start-2 h-1.5 overflow-hidden rounded bg-white/15">
+          <div class="h-full bg-gold transition-[width]" [style.width.%]="progress.percent"></div>
+        </div>
+        <span class="col-span-2 col-start-2 text-sm tabular-nums text-muted">
+          {{ texts().loading.progress(language.formatNumber(progress.loadedMegabytes, 1), language.formatNumber(progress.totalMegabytes, 1)) }}
+        </span>
+      }
+    </div>
+    @if (step.state === "failed") {
+      <button type="button" class="button-primary pointer-events-auto" (click)="retry.emit()">{{ texts().loading.retry }}</button>
+    }
+  }
+</div>

@@ -1,0 +1,63 @@
+<section
+  class="fixed right-[calc(env(safe-area-inset-right)+0.75rem)] bottom-[calc(env(safe-area-inset-bottom)+2.5rem)] left-[calc(env(safe-area-inset-left)+0.75rem)] grid gap-4 rounded-2xl bg-panel p-4 text-white shadow-2xl sm:top-[calc(env(safe-area-inset-top)+1rem)] sm:right-[calc(env(safe-area-inset-right)+1rem)] sm:bottom-auto sm:left-auto sm:w-88"
+  aria-labelledby="municipality-name"
+  aria-live="polite"
+>
+  <header class="flex items-start gap-3">
+    <div class="grid flex-1 gap-0.5">
+      <h2 id="municipality-name" class="text-xl font-bold">{{ municipality().name }}</h2>
+      <span class="text-sm text-muted">{{ location() }}</span>
+    </div>
+    <button
+      type="button"
+      class="-mt-1.5 -mr-1.5 grid size-11 cursor-pointer place-items-center rounded-xl hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold"
+      [attr.aria-label]="texts().close"
+      (click)="closed.emit()"
+    >
+      <app-icon name="close" class="size-6" />
+    </button>
+  </header>
+
+  @if (explanation(); as explanation) {
+    <p class="text-sm text-muted">{{ explanation }}</p>
+  }
+
+  @if (visits(); as visits) {
+    <div class="flex items-center gap-4">
+      <span class="grid size-13 shrink-0 place-items-center rounded-full bg-gold text-night">
+        <app-icon class="size-8" [name]="visits.firstTour.sport" />
+      </span>
+      <div class="grid gap-0.5">
+        <span class="text-sm text-muted">{{ texts().municipality.firstVisit }}</span>
+        <time class="font-semibold text-gold" [attr.datetime]="visits.firstVisit">{{ language.formatDate(visits.firstVisit) }}</time>
+        <span class="text-sm">{{ texts().sports[visits.firstTour.sport] }}, {{ language.formatNumber(visits.firstTour.kilometers, 1) }} km</span>
+        <span class="text-sm">{{ texts().municipality.newMunicipalities(visits.firstTour.newMunicipalities) }}</span>
+      </div>
+    </div>
+
+    @if (activities().length > 0) {
+      <div class="grid gap-2 border-t border-white/15 pt-3">
+        <h3 class="text-sm text-muted">{{ texts().municipality.activities }}</h3>
+        <ul class="flex flex-wrap gap-2">
+          @for (entry of activities(); track entry.sport) {
+            <li class="flex items-center gap-1.5 rounded-full bg-white/10 py-1 pr-3 pl-2 text-sm">
+              <app-icon class="size-5" [name]="entry.sport" />
+              {{ texts().sports[entry.sport] }}
+              <span class="font-semibold text-gold">{{ language.formatNumber(entry.activities) }}</span>
+            </li>
+          }
+        </ul>
+        @if (visits.lastVisit !== visits.firstVisit) {
+          <p class="text-sm">
+            <span class="text-muted">{{ texts().municipality.latestVisit }}:</span> {{ language.formatDate(visits.lastVisit) }}
+          </p>
+        }
+      </div>
+    }
+  } @else {
+    <p>{{ texts().municipality.notVisited }}</p>
+    @if (isPlanned()) {
+      <p class="text-sm text-muted">{{ texts().municipality.planned }}</p>
+    }
+  }
+</section>

@@ -1,4 +1,4 @@
-namespace GeoQuest25.Processing.Video
+namespace GeoQuest25.Processing.Activities
 {
     public sealed class ClimbCounter(double startElevation)
     {

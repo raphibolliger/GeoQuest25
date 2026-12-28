@@ -1,6 +1,6 @@
 using NetTopologySuite.Geometries;
 
-namespace GeoQuest25.Processing.Video
+namespace GeoQuest25.Processing.Activities
 {
     public static class SwissGrid
     {

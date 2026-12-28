@@ -154,9 +154,10 @@ Commands (run from `GeoQuest25.Video/`):
 - `npm run dev` — Remotion Studio with preview and render button.
 - `npm run render` — renders the video into `out/`.
 - `npm run download-relief` — fetches the relief image from swisstopo.
+- `npm run download-music` — fetches the music from Wikimedia Commons and checks its SHA-1.
 - `npm run lint` / `npm test` — ESLint and type check / tests of the timing.
 
-**Before the first preview**, create the two files in `public/`: the journey data via `video-data` (see Processing) and the relief via `npm run download-relief`. The whole `public/` folder and `out/` are gitignored: `journey.json` contains the recorded routes, so **neither the data, the rendered video nor a music file may ever be committed** to this public repo.
+**Before the first preview**, create the three files in `public/`: the journey data via `video-data` (see Processing), the relief via `npm run download-relief` and the music via `npm run download-music`. The whole `public/` folder and `out/` are gitignored: `journey.json` contains the recorded routes, so **neither the data, the rendered video nor a music file may ever be committed** to this public repo.
 
 - **Journey data** (`Processing/Video/VideoDataExporter.cs`): the areas and all recorded activities in their order, in Swiss coordinates (LV95), so that the video needs no map projection. An activity that reached new municipalities (a "tour") also lists them with the meter at which each one was entered. All numbers in the video come from this file; none are typed by hand.
 - **The municipality matching uses the same WGS84 polygons as the app**, not the more precise LV95 originals. Orbe was only touched by three points right at its border and would be missing otherwise. Where polygons overlap (the app's polygons have no holes), the smaller one, the enclave, wins.
@@ -165,7 +166,8 @@ Commands (run from `GeoQuest25.Video/`):
 - **Unknown sports fail the export** on purpose (`Sports.cs`), so that a new sport gets a name and an icon (`sports.ts`) instead of being missing silently.
 - **Timing** (`timeline.ts`, pure and tested): each tour gets time according to its number of new municipalities, the other activities pass by quickly in between, with a slow start and end. The chapter times are in `chapters`.
 - **Drawing:** everything is a function of the frame number. The map is drawn on a canvas (`draw-map.ts`) without Mapbox, since loading tiles would make rendering slow and not repeatable.
-- **Attribution:** "© swisstopo" must stay visible in the final picture.
+- **Music** (`Soundtrack.tsx`): the last part of ["Pathfinder"](https://commons.wikimedia.org/wiki/File:Scott_Buckley_-_Pathfinder.oga) by Scott Buckley (CC BY 4.0), uncut up to its real ending. It is aligned from the end, so that it always stops together with the video. With the current chapter times, its accents fall on the first completed canton (about 19 s) and the last municipality (about 62 s); check that again after changing them.
+- **Attribution:** "© swisstopo" and the music credit must stay visible in the final picture. CC BY also requires the credit wherever the video is published.
 
 ## Cross-cutting notes
 

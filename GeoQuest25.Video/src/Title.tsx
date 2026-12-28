@@ -32,6 +32,7 @@ export const Title = () => {
         name="Projekt"
         style={{ fontSize: 110, fontWeight: 800, color: colors.gold }}
       >
+        <div style={{ fontSize: 260, lineHeight: 1.1 }}>🇨🇭</div>
         GeoQuest
       </Interactive.Div>
       <Interactive.Div
@@ -47,14 +48,16 @@ export const Title = () => {
           }),
         }}
       >
-        Jede Gemeinde der Schweiz
+        Sportlich in jeder
+        <br />
+        Gemeinde der Schweiz
       </Interactive.Div>
       <Interactive.Div
         name="Untertitel"
         style={{
-          fontSize: 110,
+          fontSize: 76,
           fontWeight: 500,
-          marginTop: 30,
+          marginTop: 36,
           color: colors.mutedText,
           opacity: interpolate(frame, [0.7 * fps, 1.2 * fps], [0, 1], {
             extrapolateLeft: "clamp",
@@ -62,7 +65,7 @@ export const Title = () => {
           }),
         }}
       >
-        und Liechtenstein
+        (und Liechtenstein)
       </Interactive.Div>
     </AbsoluteFill>
   );

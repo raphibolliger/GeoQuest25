@@ -12,6 +12,7 @@ import { AroundTheWorld, Summary } from "./Finale";
 import { LastMunicipality } from "./LastMunicipality";
 import type { Scene } from "./scene";
 import { loadScene } from "./scene";
+import { Soundtrack } from "./Soundtrack";
 import { SwissMap } from "./SwissMap";
 import { colors, fontFamily } from "./theme";
 import { chapters } from "./timeline";
@@ -30,8 +31,10 @@ export const GeoQuestVideo = () => {
         backgroundColor: colors.background,
         fontFamily,
         fontVariantNumeric: "tabular-nums",
+        translate: "-3px 0px",
       }}
     >
+      <Soundtrack />
       <Sequence name="Karte">
         <SwissMap scene={scene} />
       </Sequence>

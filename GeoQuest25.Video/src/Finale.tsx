@@ -10,6 +10,7 @@ import { fadeInAndOut } from "./fade";
 import type { Journey, Sport } from "./journey";
 import { MunicipalityHistory } from "./MunicipalityHistory";
 import type { Scene } from "./scene";
+import { musicCredit } from "./Soundtrack";
 import { sportLabels } from "./sports";
 import { colors, formatNumber, readableOnMap } from "./theme";
 import type { Timeline } from "./timeline";
@@ -127,7 +128,7 @@ export const Summary = ({ scene }: { readonly scene: Scene }) => {
           color: colors.mutedText,
         }}
       >
-        Gemeindegrenzen und Relief: © swisstopo
+        Gemeindegrenzen und Relief: © swisstopo · {musicCredit}
       </div>
     </Overlay>
   );

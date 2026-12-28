@@ -12,7 +12,6 @@ namespace GeoQuest25.Processing.Video
         public required DateTime Start { get; init; }
         public required Sport Sport { get; init; }
         public required double Meters { get; init; }
-        public required double RecordedMeters { get; init; }
         public required double ClimbMeters { get; init; }
         public required double MovingSeconds { get; init; }
         public required CoordinateM[][] Lines { get; init; }
@@ -24,7 +23,7 @@ namespace GeoQuest25.Processing.Video
             var sport = Sports.Of(activity);
             var liftSteps = sport.UsesLifts() ? LiftRides.FindClimbingSteps(points) : new bool[points.Length];
 
-            double meters = 0, recordedMeters = 0, movingSeconds = 0;
+            double meters = 0, movingSeconds = 0;
             var climb = new ClimbCounter(points[0].Z);
             var lines = new List<List<CoordinateM>> { new() };
             var crossings = new Dictionary<int, Crossing>();
@@ -33,10 +32,7 @@ namespace GeoQuest25.Processing.Video
             for (var i = 0; i < points.Length; i++)
             {
                 var stepMeters = i == 0 ? 0 : TrackGaps.DistanceInMeters(points[i - 1].Coordinate, points[i].Coordinate);
-                var isGap = stepMeters > TrackGaps.MaxPointGapMeters;
-                if (!isGap) recordedMeters += stepMeters;
-
-                if (isGap || liftSteps[i])
+                if (stepMeters > TrackGaps.MaxPointGapMeters || liftSteps[i])
                 {
                     lines.Add([]);
                     climb.Restart(points[i].Z);
@@ -66,7 +62,6 @@ namespace GeoQuest25.Processing.Video
                 Start = activity.Start,
                 Sport = sport,
                 Meters = meters,
-                RecordedMeters = recordedMeters,
                 ClimbMeters = climb.Meters,
                 MovingSeconds = movingSeconds,
                 Lines = lines.Where(line => line.Count >= 2).Select(line => line.ToArray()).ToArray(),

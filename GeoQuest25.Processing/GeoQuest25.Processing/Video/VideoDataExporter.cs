@@ -84,8 +84,7 @@ namespace GeoQuest25.Processing.Video
             {
                 Date = DateOnly.FromDateTime(route.Start),
                 route.Sport,
-                RecordedMeters = Math.Round(route.RecordedMeters),
-                RouteMeters = Math.Round(route.Meters),
+                Meters = Math.Round(route.Meters),
                 ClimbMeters = Math.Round(route.ClimbMeters),
                 MovingSeconds = Math.Round(route.MovingSeconds),
                 Lines = route.Lines.Select(line => FlattenPositionsWithMeters(Simplify(line, toleranceMeters))),

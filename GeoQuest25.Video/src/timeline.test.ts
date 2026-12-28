@@ -19,18 +19,17 @@ const area = (name: string, canton: number | null = 1): Area => ({
 const activity = (
   date: string,
   areas: number[],
-  routeMeters = 10_000,
+  meters = 10_000,
 ): Activity => ({
   date,
   sport: "cycling",
-  recordedMeters: routeMeters + 1000,
-  routeMeters,
+  meters,
   climbMeters: 100,
   movingSeconds: 1800,
   lines: [],
   visits: areas.map((index, position) => ({
     area: index,
-    meters: (routeMeters * (position + 1)) / (areas.length + 1),
+    meters: (meters * (position + 1)) / (areas.length + 1),
   })),
 });
 
@@ -90,7 +89,7 @@ test("counts nothing before the first tour and everything after the last one", (
 test("counts all activities, also those without a new area", () => {
   const finished = takeSnapshot(timeline, chapters.finaleStart);
   assert.equal(finished.activityCount, journey.activities.length);
-  assert.equal(finished.kilometers, 106);
+  assert.equal(finished.kilometers, 100);
   assert.deepEqual(
     [...finished.activitiesBySport],
     [

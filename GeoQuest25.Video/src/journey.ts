@@ -25,8 +25,7 @@ export type Visit = {
 export type Activity = {
   readonly date: string;
   readonly sport: Sport;
-  readonly recordedMeters: number;
-  readonly routeMeters: number;
+  readonly meters: number;
   readonly climbMeters: number;
   readonly movingSeconds: number;
   readonly lines: readonly number[][];

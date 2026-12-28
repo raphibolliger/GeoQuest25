@@ -170,7 +170,7 @@ const drawCurrentTour = (
   const tour = timeline.tours[tourIndex];
   const { path, head } = partialRoute(
     tour,
-    tour.routeMeters * progressOf(tour, second),
+    tour.meters * progressOf(tour, second),
   );
   for (const [lineWidth, color] of [
     [34, "rgba(255, 214, 64, 0.12)"],

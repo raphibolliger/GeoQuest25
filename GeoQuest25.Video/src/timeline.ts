@@ -67,7 +67,7 @@ export const buildTimeline = (journey: Journey): Timeline => {
       second:
         tour.start +
         (tour.end - tour.start) *
-          (tour.routeMeters === 0 ? 1 : visit.meters / tour.routeMeters),
+          (tour.meters === 0 ? 1 : visit.meters / tour.meters),
     })),
   );
   const regions = collectRegions(journey, visits);
@@ -140,7 +140,7 @@ const findCallouts = (
 ): Callout[] => {
   const recordDay = findRecordDay(activities);
   const longestTour = activities.reduce((longest, activity) =>
-    activity.routeMeters > longest.routeMeters ? activity : longest,
+    activity.meters > longest.meters ? activity : longest,
   );
   const [firstRegion] = [...regions]
     .map(([region, progress]) => ({ region, second: completionOf(progress) }))
@@ -157,7 +157,7 @@ const findCallouts = (
     {
       start: longestTour.start,
       title: "Längste Tour",
-      text: `${Math.round(longestTour.routeMeters / 1000)} km an einem Tag`,
+      text: `${Math.round(longestTour.meters / 1000)} km an einem Tag`,
     },
     {
       start: recordDay.start,
@@ -235,7 +235,7 @@ export const takeSnapshot = (timeline: Timeline, second: number): Snapshot => {
   let movingSeconds = 0;
   for (const activity of started) {
     const progress = progressOf(activity, second);
-    meters += activity.recordedMeters * progress;
+    meters += activity.meters * progress;
     climbMeters += activity.climbMeters * progress;
     movingSeconds += activity.movingSeconds * progress;
     activitiesBySport.set(

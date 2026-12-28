@@ -36,7 +36,7 @@ export function applyRoutesPictures(map: Map, areShown: boolean): void {
     const isOnMap = map.getSource(id) !== undefined;
     if (areShown && !isOnMap) {
       map.addSource(id, { type: 'image', url: pictureUrl(fileName), coordinates: corners });
-      map.addLayer({ id, source: id, type: 'raster', maxzoom: routesHiddenFromZoom, paint });
+      map.addLayer({ id, source: id, type: 'raster', maxzoom: routesHiddenFromZoom, paint }, 'routes-end');
     } else if (!areShown && isOnMap) {
       map.removeLayer(id);
       map.removeSource(id);

@@ -47,10 +47,8 @@ const hintSeenKey = 'hintSeen';
 const phoneMediaQuery = '(width < 40rem)';
 const cardHeightShareOnPhone = 0.5;
 
-const selectedColor = '#FFD640';
 const plannedColor = '#00FF00';
 const transparentOpacity = 0.2;
-const selectedOpacity = 0.8;
 
 const mapStyleUrls: Record<MapStyleName, string> = {
   streets: 'mapbox://styles/mapbox/outdoors-v12',
@@ -92,6 +90,7 @@ export class MapPageComponent {
   protected readonly municipalityBorderPaint = municipalityBorderPaint;
   protected readonly tracksPaint = tracksPaint;
   protected readonly routeLineLayout = routeLineLayout;
+  protected readonly selectedPaint = { 'fill-color': '#FFFFFF', 'fill-opacity': 0.85 };
   protected readonly plannedRoutesPaint = { 'line-color': '#FF0000', 'line-width': 2.5, 'line-opacity': 0.9 };
 
   protected readonly view = inject(MapView);
@@ -120,11 +119,12 @@ export class MapPageComponent {
   protected readonly pointsAtMunicipality = signal(false);
 
   readonly #selectedName = signal<string | undefined>(undefined);
-  protected readonly selectedMunicipality = computed(() => {
+  protected readonly selectedFeature = computed(() => {
     const name = this.#selectedName();
     const features = [...(this.visited()?.features ?? []), ...(this.todo()?.features ?? [])];
-    return name === undefined ? undefined : features.find(({ properties }) => properties.name === name)?.properties;
+    return name === undefined ? undefined : features.find(({ properties }) => properties.name === name);
   });
+  protected readonly selectedMunicipality = computed(() => this.selectedFeature()?.properties);
 
   readonly #hintSeen = signal(localStorage.getItem(hintSeenKey) !== null);
   readonly #hint = computed(() => (this.#municipalitiesDrawn() && !this.#hintSeen() ? this.texts().hint(this.language.formatNumber(statistics.areas)) : undefined));
@@ -295,12 +295,7 @@ export class MapPageComponent {
   }
 
   #municipalityPaint(color: DataDrivenPropertyValueSpecification<string>): FillLayerSpecification['paint'] {
-    const isSelected = ['==', ['get', 'name'], this.#selectedName() ?? ''] as const;
-    const opacity = this.view.overlays.transparent() ? transparentOpacity : municipalityOpacity;
-    return {
-      'fill-color': ['case', isSelected, selectedColor, color],
-      'fill-opacity': ['case', isSelected, selectedOpacity, opacity],
-    } as FillLayerSpecification['paint'];
+    return { 'fill-color': color, 'fill-opacity': this.view.overlays.transparent() ? transparentOpacity : municipalityOpacity };
   }
 
   #rememberLoadedStyle(map: Map): void {

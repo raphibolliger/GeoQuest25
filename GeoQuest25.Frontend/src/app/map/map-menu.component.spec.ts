@@ -38,6 +38,12 @@ describe('MapMenuComponent', () => {
     expect(menu().hasAttribute('inert')).toBe(true);
   });
 
+  it('links to the project next to the closed menu', () => {
+    const link = entry('Über das Projekt')!;
+    expect(link.getAttribute('href')).toBe('/projekt');
+    expect(menu().contains(link)).toBe(false);
+  });
+
   it('selects one map style and switches overlays', async () => {
     const view = TestBed.inject(MapView);
     entry('Satellit')!.click();

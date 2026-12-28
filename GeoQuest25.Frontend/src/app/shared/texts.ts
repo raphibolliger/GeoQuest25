@@ -24,6 +24,7 @@ export interface Texts {
   };
   menu: {
     open: string;
+    aboutProject: string;
     progress: (visited: string, total: string) => string;
     mapStylesTitle: string;
     mapStyles: Record<MapStyleName, EntryTexts>;

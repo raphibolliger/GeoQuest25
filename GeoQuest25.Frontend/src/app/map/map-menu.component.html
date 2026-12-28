@@ -1,14 +1,22 @@
-<button
-  #openButton
-  type="button"
-  class="fixed top-[calc(env(safe-area-inset-top)+1rem)] left-[calc(env(safe-area-inset-left)+1rem)] grid size-12 cursor-pointer place-items-center rounded-2xl bg-panel text-white shadow-lg hover:bg-panel-hover focus-visible:outline-2 focus-visible:outline-gold"
-  [attr.aria-label]="texts().menu.open"
-  [attr.aria-expanded]="isOpen()"
-  aria-controls="map-menu"
-  (click)="open()"
->
-  <app-icon name="menu" class="size-7" />
-</button>
+<div class="fixed top-[calc(env(safe-area-inset-top)+1rem)] left-[calc(env(safe-area-inset-left)+1rem)] flex gap-2">
+  <button
+    #openButton
+    type="button"
+    class="grid size-12 cursor-pointer place-items-center rounded-2xl bg-panel text-white shadow-lg hover:bg-panel-hover focus-visible:outline-2 focus-visible:outline-gold"
+    [attr.aria-label]="texts().menu.open"
+    [attr.aria-expanded]="isOpen()"
+    aria-controls="map-menu"
+    (click)="open()"
+  >
+    <app-icon name="menu" class="size-7" />
+  </button>
+  <a
+    routerLink="/projekt"
+    class="flex h-12 items-center rounded-2xl bg-panel px-4 font-semibold text-white shadow-lg hover:bg-panel-hover focus-visible:outline-2 focus-visible:outline-gold"
+  >
+    {{ texts().menu.aboutProject }}
+  </a>
+</div>
 
 @if (isOpen()) {
   <div class="fixed inset-0 bg-night/50 sm:hidden" (click)="close()"></div>

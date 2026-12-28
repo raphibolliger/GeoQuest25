@@ -12,6 +12,7 @@ export const englishTexts: Texts = {
   },
   menu: {
     open: 'Open menu',
+    aboutProject: 'About the project',
     progress: (visited, total) => `${visited} of ${total} municipalities visited`,
     mapStylesTitle: 'Map',
     mapStyles: {

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.Simplify;
 
@@ -39,10 +40,10 @@ namespace GeoQuest25.Processing
         /// (median ~27m, up to ~650m on straight stretches) — the gap splitting used for
         /// recorded tracks would shred them into fragments.
         /// </summary>
-        public static void ExportGeoJson(GpxFile[] gpxFiles, string outputFilePath)
+        public static void ExportPlannedRoutes(GpxFile[] gpxFiles, IEnumerable<string> municipalityNames, string outputFilePath)
         {
             var features = string.Join(',', BuildFeatureLines(gpxFiles, double.PositiveInfinity));
-            File.WriteAllText(outputFilePath, $"{{\"type\":\"FeatureCollection\",\"features\":[{features}]}}");
+            File.WriteAllText(outputFilePath, $"{{\"type\":\"FeatureCollection\",\"municipalities\":{JsonSerializer.Serialize(municipalityNames)},\"features\":[{features}]}}");
         }
 
         private static string[] BuildFeatureLines(GpxFile[] gpxFiles, double maxPointGapMeters)

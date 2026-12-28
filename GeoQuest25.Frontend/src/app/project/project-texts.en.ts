@@ -65,7 +65,7 @@ export const englishProjectTexts: ProjectTexts = {
       {
         question: 'How were the tours planned?',
         answer:
-          'With a route planner and this map. Planned routes can be shown from the menu. While municipalities were still missing, this made it visible before the start which of them a tour would cover. The map style "Water" helps with tours along rivers.',
+          'With a route planner and this map. On my own devices it also shows the planned routes. While municipalities were still missing, this made it visible before the start which of them a tour would cover. The map style "Water" helps with tours along rivers.',
       },
       {
         question: 'How were the routes recorded?',

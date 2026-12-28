@@ -12,6 +12,7 @@ import { isVisited, Municipality } from './municipality';
 })
 export class MunicipalityCardComponent {
   readonly municipality = input.required<Municipality>();
+  readonly isPlanned = input(false);
   readonly closed = output<void>();
 
   protected readonly language = inject(LanguageService);
@@ -30,10 +31,6 @@ export class MunicipalityCardComponent {
   protected readonly visits = computed(() => {
     const municipality = this.municipality();
     return isVisited(municipality) ? municipality : undefined;
-  });
-  protected readonly isPlanned = computed(() => {
-    const municipality = this.municipality();
-    return !isVisited(municipality) && municipality.planned === true;
   });
   protected readonly activities = computed(() => mostFrequentFirst(this.visits()?.activities ?? {}));
 }

@@ -42,17 +42,16 @@ describe('MapMenuComponent', () => {
     const view = TestBed.inject(MapView);
     entry('Satellit')!.click();
     entry('3D-Gelände')!.click();
-    entry('Geplante Routen')!.click();
     await fixture.whenStable();
     expect(view.mapStyle()).toBe('satellite');
     expect(view.overlays.terrain()).toBe(true);
-    expect(view.overlays.planned()).toBe(true);
     entry('3D-Gelände')!.click();
     expect(view.overlays.terrain()).toBe(false);
   });
 
   it('offers visitors the picture of the routes only', () => {
     expect(entry('Alle Routen')).toBeDefined();
+    expect(entry('Geplante Routen')).toBeUndefined();
     expect(entry('Aufgezeichnete Routen')).toBeUndefined();
     expect(entry('Daten aktualisieren')).toBeUndefined();
   });
@@ -62,6 +61,7 @@ describe('MapMenuComponent', () => {
     canStartWorkflow.set(true);
     await fixture.whenStable();
     expect(entry('Alle Routen')).toBeUndefined();
+    expect(entry('Geplante Routen')).toBeDefined();
     expect(entry('Aufgezeichnete Routen')).toBeDefined();
     expect(entry('Daten aktualisieren')).toBeDefined();
   });

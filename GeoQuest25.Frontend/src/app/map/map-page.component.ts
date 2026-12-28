@@ -32,7 +32,7 @@ import {
 } from './map-appearance';
 import { MapMenuComponent } from './map-menu.component';
 import { MapView } from './map-view';
-import { TodoMunicipality, VisitedMunicipality } from './municipality';
+import { PlannedRoutes, TodoMunicipality, VisitedMunicipality } from './municipality';
 import { MunicipalityCardComponent } from './municipality-card.component';
 import { RoutesAccess } from './routes-access';
 import { applyTerrain, canvasSizeOf, smartphoneCameraVerticalFovDegrees, terrainDemSource } from './terrain';
@@ -94,7 +94,8 @@ export class MapPageComponent {
   protected readonly plannedRoutesPaint = { 'line-color': '#FF0000', 'line-width': 2.5, 'line-opacity': 0.9 };
 
   protected readonly view = inject(MapView);
-  protected readonly tracksUrl = inject(RoutesAccess).tracksUrl;
+  readonly #routesAccess = inject(RoutesAccess);
+  protected readonly tracksUrl = this.#routesAccess.tracksUrl;
   protected readonly language = inject(LanguageService);
   protected readonly texts = this.language.texts;
 
@@ -107,10 +108,11 @@ export class MapPageComponent {
 
   readonly #visitedResource = geoJsonResource<VisitedMunicipality>(mapFiles.visited);
   readonly #todoResource = geoJsonResource<TodoMunicipality>(mapFiles.todo);
-  readonly #plannedRoutesResource = httpResource<GeoJSON.FeatureCollection>(() => (this.view.overlays.planned() ? mapFiles.plannedRoutesUrl : undefined));
+  readonly #plannedRoutesResource = httpResource<PlannedRoutes>(() => (this.view.overlays.planned() ? this.#routesAccess.plannedRoutesUrl() : undefined));
   protected readonly visited = computed(() => (this.#visitedResource.hasValue() ? this.#visitedResource.value() : undefined));
   protected readonly todo = computed(() => (this.#todoResource.hasValue() ? this.#todoResource.value() : undefined));
   protected readonly plannedRoutes = computed(() => (this.#plannedRoutesResource.hasValue() ? this.#plannedRoutesResource.value() : undefined));
+  protected readonly plannedMunicipalities = computed(() => this.plannedRoutes()?.municipalities ?? []);
 
   protected readonly mapStyleUrl = computed(() => mapStyleUrls[this.view.mapStyle()]);
   protected readonly pointsAtMunicipality = signal(false);
@@ -172,7 +174,7 @@ export class MapPageComponent {
   protected readonly todoPaint = computed(() =>
     this.#municipalityPaint([
       'case',
-      this.view.overlays.planned() ? ['==', ['get', 'planned'], true] : false,
+      ['in', ['get', 'name'], ['literal', this.plannedMunicipalities()]],
       plannedColor,
       this.view.overlays.transparent() ? 'transparent' : todoColor,
     ]),

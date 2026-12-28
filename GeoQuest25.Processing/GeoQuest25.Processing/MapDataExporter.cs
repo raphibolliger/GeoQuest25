@@ -14,12 +14,12 @@ namespace GeoQuest25.Processing
             Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
         };
 
-        public static MunicipalityFiles ExportMunicipalities(Municipality[] municipalities, VisitHistory history, IReadOnlySet<int> plannedAreas, string assetsPath)
+        public static MunicipalityFiles ExportMunicipalities(Municipality[] municipalities, VisitHistory history, string assetsPath)
         {
-            var areas = municipalities.Select((municipality, index) => (Municipality: municipality, Visits: history.VisitsOf(index), IsPlanned: plannedAreas.Contains(index))).ToArray();
+            var areas = municipalities.Select((municipality, index) => (Municipality: municipality, Visits: history.VisitsOf(index))).ToArray();
             return new MunicipalityFiles(
                 WriteGeoJson("visited", areas.Where(area => area.Visits is not null).Select(area => DescribeVisited(area.Municipality, area.Visits!, history)), assetsPath),
-                WriteGeoJson("todo", areas.Where(area => area.Visits is null).Select(area => DescribeTodo(area.Municipality, area.IsPlanned)), assetsPath));
+                WriteGeoJson("todo", areas.Where(area => area.Visits is null).Select(area => new Feature(area.Municipality.Feature.Geometry, DescribeArea(area.Municipality))), assetsPath));
         }
 
         public static object Summarize(Municipality[] municipalities, ActivityRoute[] routes, VisitHistory history)
@@ -62,14 +62,6 @@ namespace GeoQuest25.Processing
                 newMunicipalities = history.FirstVisitsOn(visits.FirstTour).Length,
             });
             attributes.Add("activities", visits.ActivitiesBySport.ToDictionary(entry => NameOf(entry.Key), entry => entry.Value));
-            return new Feature(municipality.Feature.Geometry, attributes);
-        }
-
-        private static Feature DescribeTodo(Municipality municipality, bool isPlanned)
-        {
-            var attributes = DescribeArea(municipality);
-            if (isPlanned)
-                attributes.Add("planned", true);
             return new Feature(municipality.Feature.Geometry, attributes);
         }
 

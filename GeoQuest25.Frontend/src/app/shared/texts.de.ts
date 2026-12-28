@@ -24,7 +24,7 @@ export const germanTexts: Texts = {
     overlays: {
       transparent: { title: 'Gemeinden durchsichtig', description: 'Zeigt die Karte unter den eingefärbten Gemeinden' },
       terrain: { title: '3D-Gelände', description: 'Berge und Täler räumlich. Kippen mit zwei Fingern oder der rechten Maustaste' },
-      planned: { title: 'Geplante Routen', description: 'Touren, die einmal geplant wurden' },
+      planned: { title: 'Geplante Routen', description: 'Touren aus dem Routenplaner, nur auf freigeschalteten Geräten' },
       position: { title: 'Mein Standort', description: 'Zeigt, in welcher Gemeinde du gerade bist' },
       tracks: { title: 'Aufgezeichnete Routen', description: 'Alle Aktivitäten als Linien, nur auf freigeschalteten Geräten' },
     },

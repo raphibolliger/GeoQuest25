@@ -84,7 +84,7 @@ if (plannedActivitiesFolder.IsTemporary)
 dropboxDownloader?.Dispose();
 Console.WriteLine($"Number of gpx files from planned activities: {plannedGpxFiles.Length} ({stopwatch.Elapsed.TotalSeconds:F1}s)");
 
-var plannedAreas = plannedGpxFiles.SelectMany(plannedGpxFile => areaFinder.FindAreas(plannedGpxFile.Points)).ToHashSet();
+var plannedMunicipalityNames = plannedGpxFiles.SelectMany(plannedGpxFile => areaFinder.FindAreas(plannedGpxFile.Points)).Distinct().Select(area => municipalities[area].Name);
 
 // delete old generated assets; they are not checked in, so after a fresh checkout (CI) the folder is empty
 var assetsPath = Path.Combine(frontendPaht, "src/assets");
@@ -95,22 +95,19 @@ foreach (var pmtilesAssetFile in Directory.GetFiles(assetsPath, "*.pmtiles"))
 foreach (var dispatchTokenFile in Directory.GetFiles(assetsPath, "dispatch-*.json"))
     File.Delete(dispatchTokenFile);
 
-var municipalityFiles = MapDataExporter.ExportMunicipalities(municipalities, history, plannedAreas, assetsPath);
+var municipalityFiles = MapDataExporter.ExportMunicipalities(municipalities, history, assetsPath);
 
-// the planned routes as plain geojson: only a handful, and not sensitive (they are not
-// places the author actually goes), so unlike the tracks they are not secret-gated
-var newPlannedRoutesFileName = $"planned-{Guid.NewGuid()}.geojson";
-TrackExporter.ExportGeoJson(plannedGpxFiles, Path.Combine(assetsPath, newPlannedRoutesFileName));
-Console.WriteLine($"GeoJSON wurde nach {Path.Combine(assetsPath, newPlannedRoutesFileName)} geschrieben.");
-
-// all done-activity tracks as vector tiles (pmtiles), rendered as lines by the frontend.
-// the filename ends with the sha256 hash of the routes secret: the frontend only knows the
-// "tracks-<guid>" prefix and appends the hash it derives from the ?routes=<secret> query
-// param — without the secret the file url cannot be constructed
+// the planned routes as plain geojson and all done-activity tracks as vector tiles (pmtiles).
+// both filenames end with the sha256 hash of the routes secret: the frontend only knows the
+// "planned-<guid>" and "tracks-<guid>" prefixes and appends the hash it derives from the
+// ?routes=<secret> query param — without the secret the file urls cannot be constructed
 var routesSecret = RequiredConfig("Gpx:RoutesSecret");
 var routesSecretHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(routesSecret))).ToLowerInvariant();
 WorkflowLog.Mask(routesSecretHash);
 WorkflowLog.Mask(DispatchTokenExporter.FileNameHashFor(routesSecret));
+var plannedRoutesFilePrefix = $"planned-{Guid.NewGuid()}";
+TrackExporter.ExportPlannedRoutes(plannedGpxFiles, plannedMunicipalityNames, Path.Combine(assetsPath, $"{plannedRoutesFilePrefix}-{routesSecretHash}.geojson"));
+Console.WriteLine($"Planned routes written. ({stopwatch.Elapsed.TotalSeconds:F1}s)");
 var newTracksFilePrefix = $"tracks-{Guid.NewGuid()}";
 var newTracksFileName = $"{newTracksFilePrefix}-{routesSecretHash}.pmtiles";
 TrackExporter.ExportPmTiles(doneGpxFiles, Path.Combine(assetsPath, newTracksFileName));
@@ -127,10 +124,10 @@ else
     Console.WriteLine("Encrypted dispatch token written.");
 }
 
-// for the tracks only the guid prefix is written, the frontend appends the secret hash itself
+// for the routes only the guid prefixes are written, the frontend appends the secret hash itself
 MapDataExporter.WriteTypeScript(
     Path.Combine(frontendPaht, "src/app/map-data.ts"),
-    new { municipalityFiles.Visited, municipalityFiles.Todo, PlannedRoutesUrl = $"./assets/{newPlannedRoutesFileName}", TracksFilePrefix = newTracksFilePrefix },
+    new { municipalityFiles.Visited, municipalityFiles.Todo, PlannedRoutesFilePrefix = plannedRoutesFilePrefix, TracksFilePrefix = newTracksFilePrefix },
     MapDataExporter.Summarize(municipalities, routes, history));
 
 Console.WriteLine($"Finished ({stopwatch.Elapsed.TotalSeconds:F1}s)");

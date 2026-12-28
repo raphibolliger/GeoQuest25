@@ -24,7 +24,7 @@ export const englishTexts: Texts = {
     overlays: {
       transparent: { title: 'See-through municipalities', description: 'Reveals the map below the colored municipalities' },
       terrain: { title: '3D terrain', description: 'Mountains and valleys in 3D. Tilt with two fingers or the right mouse button' },
-      planned: { title: 'Planned routes', description: 'Tours that were planned at some point' },
+      planned: { title: 'Planned routes', description: 'Tours from the route planner, only on authorized devices' },
       position: { title: 'My location', description: 'Shows which municipality you are in right now' },
       tracks: { title: 'Recorded routes', description: 'All activities as lines, only on authorized devices' },
     },

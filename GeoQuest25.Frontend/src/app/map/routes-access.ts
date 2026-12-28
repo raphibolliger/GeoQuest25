@@ -5,30 +5,37 @@ import { fetchEncryptedDispatchToken, startWorkflow, WorkflowStartResult } from 
 const storageKey = 'routesSecret';
 const tracksFileMagic = 'PMTiles';
 
+interface ProtectedFiles {
+  tracksUrl: string;
+  plannedRoutesUrl: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class RoutesAccess {
-  readonly #tracksUrlResource = resource({ loader: findTracksUrl });
-  readonly tracksUrl = computed(() => (this.#tracksUrlResource.hasValue() ? this.#tracksUrlResource.value() : undefined));
+  readonly #protectedFilesResource = resource({ loader: findProtectedFiles });
+  readonly #protectedFiles = computed(() => (this.#protectedFilesResource.hasValue() ? this.#protectedFilesResource.value() : undefined));
+  readonly tracksUrl = computed(() => this.#protectedFiles()?.tracksUrl);
+  readonly plannedRoutesUrl = computed(() => this.#protectedFiles()?.plannedRoutesUrl);
   readonly state = computed(() => {
-    if (this.#tracksUrlResource.isLoading()) {
+    if (this.#protectedFilesResource.isLoading()) {
       return 'checking';
     }
-    return this.tracksUrl() ? 'unlocked' : 'locked';
+    return this.#protectedFiles() ? 'unlocked' : 'locked';
   });
 
   readonly #workflowStartAvailable = resource({
-    params: () => (this.tracksUrl() ? (localStorage.getItem(storageKey) ?? undefined) : undefined),
+    params: () => (this.#protectedFiles() ? (localStorage.getItem(storageKey) ?? undefined) : undefined),
     loader: async ({ params: routesSecret }) => (await fetchEncryptedDispatchToken(routesSecret)) !== undefined,
   });
   readonly canStartWorkflow = computed(() => this.#workflowStartAvailable.hasValue() && this.#workflowStartAvailable.value());
 
   async unlock(secret: string): Promise<boolean> {
-    const url = secret ? await probeTracksUrl(secret).catch(() => undefined) : undefined;
-    if (!url) {
+    const protectedFiles = secret ? await probeSecret(secret).catch(() => undefined) : undefined;
+    if (!protectedFiles) {
       return false;
     }
     localStorage.setItem(storageKey, secret);
-    this.#tracksUrlResource.set(url);
+    this.#protectedFilesResource.set(protectedFiles);
     return true;
   }
 
@@ -38,15 +45,15 @@ export class RoutesAccess {
   }
 }
 
-async function findTracksUrl(): Promise<string | undefined> {
+async function findProtectedFiles(): Promise<ProtectedFiles | undefined> {
   const secretFromUrl = new URLSearchParams(window.location.search).get('routes');
   const candidates = new Set([secretFromUrl, localStorage.getItem(storageKey)].filter((secret) => secret !== null));
 
   for (const secret of candidates) {
-    const url = await probeTracksUrl(secret);
-    if (url) {
+    const protectedFiles = await probeSecret(secret);
+    if (protectedFiles) {
       localStorage.setItem(storageKey, secret);
-      return url;
+      return protectedFiles;
     }
   }
 
@@ -54,16 +61,19 @@ async function findTracksUrl(): Promise<string | undefined> {
   return undefined;
 }
 
-async function probeTracksUrl(secret: string): Promise<string | undefined> {
+async function probeSecret(secret: string): Promise<ProtectedFiles | undefined> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
   const hash = Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
-  const url = new URL(`assets/${mapFiles.tracksFilePrefix}-${hash}.pmtiles`, document.baseURI).href;
-  const response = await fetch(url, { headers: { Range: `bytes=0-${tracksFileMagic.length - 1}` } });
+  const protectedFiles = {
+    tracksUrl: new URL(`assets/${mapFiles.tracksFilePrefix}-${hash}.pmtiles`, document.baseURI).href,
+    plannedRoutesUrl: new URL(`assets/${mapFiles.plannedRoutesFilePrefix}-${hash}.geojson`, document.baseURI).href,
+  };
+  const response = await fetch(protectedFiles.tracksUrl, { headers: { Range: `bytes=0-${tracksFileMagic.length - 1}` } });
   if (!response.ok) {
     return undefined;
   }
   const firstBytes = (await response.bytes()).slice(0, tracksFileMagic.length);
-  return new TextDecoder().decode(firstBytes) === tracksFileMagic ? url : undefined;
+  return new TextDecoder().decode(firstBytes) === tracksFileMagic ? protectedFiles : undefined;
 }

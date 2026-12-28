@@ -13,7 +13,7 @@ A map of all 2'137 municipalities and shared areas of Switzerland and Liechtenst
 | `GeoQuest25.Frontend/` | Angular website with the map and the page about the project |
 | `GeoQuest25.Video/` | Remotion project for the video of the map filling up |
 
-The recorded routes are private. The website shows them only as a picture; the numbers per municipality are public.
+The recorded and planned routes are private. The website shows the recorded ones only as a picture; the numbers per municipality are public.
 
 ## Sources
 

@@ -65,7 +65,7 @@ export const germanProjectTexts: ProjectTexts = {
       {
         question: 'Wie wurden die Touren geplant?',
         answer:
-          'Mit einem Routenplaner und dieser Karte. Geplante Routen lassen sich im Menü einblenden. Solange noch Gemeinden fehlten, war so schon vor dem Start sichtbar, welche davon eine Tour abdeckt. Für Touren entlang von Flüssen gibt es die Kartenansicht «Gewässer».',
+          'Mit einem Routenplaner und dieser Karte. Auf meinen eigenen Geräten zeigt sie auch die geplanten Routen. Solange noch Gemeinden fehlten, war so schon vor dem Start sichtbar, welche davon eine Tour abdeckt. Für Touren entlang von Flüssen gibt es die Kartenansicht «Gewässer».',
       },
       {
         question: 'Womit wurden die Routen aufgezeichnet?',

@@ -24,11 +24,13 @@ const mapStyles: { name: MapStyleName; icon: IconName }[] = [
 const publicOverlays: { name: OverlayName; icon: IconName }[] = [
   { name: 'transparent', icon: 'transparent' },
   { name: 'terrain', icon: 'terrain' },
-  { name: 'planned', icon: 'planned' },
   { name: 'position', icon: 'position' },
 ];
 
-const tracksOverlay: { name: OverlayName; icon: IconName } = { name: 'tracks', icon: 'tracks' };
+const protectedOverlays: { name: OverlayName; icon: IconName }[] = [
+  { name: 'planned', icon: 'planned' },
+  { name: 'tracks', icon: 'tracks' },
+];
 
 @Component({
   selector: 'app-map-menu',
@@ -43,7 +45,7 @@ export class MapMenuComponent {
   protected readonly language = inject(LanguageService);
   protected readonly texts = this.language.texts;
   protected readonly progress = computed(() => this.texts().menu.progress(this.language.formatNumber(statistics.visitedAreas), this.language.formatNumber(statistics.areas)));
-  protected readonly overlays = computed(() => (this.routesAccess.state() === 'unlocked' ? [...publicOverlays, tracksOverlay] : publicOverlays));
+  protected readonly overlays = computed(() => (this.routesAccess.state() === 'unlocked' ? [...publicOverlays, ...protectedOverlays] : publicOverlays));
   readonly isOpen = signal(false);
 
   private readonly openButton = viewChild.required<ElementRef<HTMLButtonElement>>('openButton');

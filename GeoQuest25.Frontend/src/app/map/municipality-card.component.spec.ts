@@ -13,10 +13,11 @@ const visited: VisitedMunicipality = {
   activities: { running: 3, cycling: 21 },
 };
 
-function render(municipality: Municipality): ComponentFixture<MunicipalityCardComponent> {
+function render(municipality: Municipality, isPlanned = false): ComponentFixture<MunicipalityCardComponent> {
   document.documentElement.lang = 'de';
   const fixture = TestBed.createComponent(MunicipalityCardComponent);
   fixture.componentRef.setInput('municipality', municipality);
+  fixture.componentRef.setInput('isPlanned', isPlanned);
   fixture.detectChanges();
   return fixture;
 }
@@ -67,7 +68,7 @@ describe('MunicipalityCardComponent', () => {
   });
 
   it('shows a municipality that is still to go', () => {
-    const text = textOf(render({ name: 'Fernwil', country: 'CH', canton: 1, planned: true }));
+    const text = textOf(render({ name: 'Fernwil', country: 'CH', canton: 1 }, true));
     expect(text).toContain('Noch nicht besucht');
     expect(text).toContain('Eine geplante Route führt hier durch.');
   });

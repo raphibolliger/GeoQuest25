@@ -14,11 +14,13 @@ export interface VisitedMunicipality extends Area {
   activities: ActivitiesBySport;
 }
 
-export interface TodoMunicipality extends Area {
-  planned?: true;
-}
+export type TodoMunicipality = Area;
 
 export type Municipality = VisitedMunicipality | TodoMunicipality;
+
+export interface PlannedRoutes extends GeoJSON.FeatureCollection {
+  municipalities: string[];
+}
 
 export type MunicipalityCollection<Properties extends Municipality> = GeoJSON.FeatureCollection<GeoJSON.Geometry, Properties>;
 

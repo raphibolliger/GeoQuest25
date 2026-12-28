@@ -30,6 +30,7 @@ describe('RoutesAccess', () => {
     const access = await createAccess();
     expect(access.state()).toBe('locked');
     expect(access.tracksUrl()).toBeUndefined();
+    expect(access.plannedRoutesUrl()).toBeUndefined();
   });
 
   it('unlocks with the secret of the address and remembers it', async () => {
@@ -57,6 +58,7 @@ describe('RoutesAccess', () => {
     expect(access.state()).toBe('locked');
     expect(await access.unlock(secret)).toBe(true);
     expect(access.state()).toBe('unlocked');
+    expect(access.plannedRoutesUrl()).toMatch(new RegExp(`/assets/${mapFiles.plannedRoutesFilePrefix}-${secretHash}\\.geojson$`));
     expect(localStorage.getItem(storageKey)).toBe(secret);
   });
 });

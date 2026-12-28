@@ -12,7 +12,7 @@ export const germanProjectTexts: ProjectTexts = {
     title: 'Wie alles begann',
     lead: 'Nach 25 Jahren Handball und einem Kreuzbandriss während der Corona-Zeit entschied ich mich, die Handballschuhe an den Nagel zu hängen. Und plötzlich hatte ich ziemlich viel Freizeit.',
     journey: [
-      'Auf der Suche nach einer sportlichen Alternative war ich vermehrt mit dem Bike oder joggend unterwegs. Die Gegend rund um mein Zuhause kannte ich allerdings schon bald auswendig. Also musste etwas Abwechslung her.',
+      'Schon während meiner Handballzeit war ich fürs Training oft mit dem Bike oder joggend unterwegs. Die Gegend rund um mein Zuhause kannte ich deshalb schon fast auswendig. Auf der Suche nach einer sportlichen Alternative wollte ich also auch gleich neue Orte und Routen entdecken.',
       '2024 nahm ich mir deshalb vor, jeden grösseren See der Schweiz einmal komplett zu umrunden. Als das geschafft war, stellte sich die Frage, was ich als Nächstes machen könnte.',
       'Wie wäre es eigentlich, jede einzelne Gemeinde der Schweiz und Liechtensteins einmal zu besuchen?',
       'Damit liessen sich auch gleich zwei meiner Interessen verbinden – Sport und Softwareentwicklung. Da meine Sportuhr seit 2017 auch die zurückgelegten Routen aufzeichnet, konnte ich bereits auf einige Jahre an Aktivitäten zurückgreifen und herausfinden, wo ich überall schon gewesen war.',

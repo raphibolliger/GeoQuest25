@@ -12,7 +12,7 @@ export const englishProjectTexts: ProjectTexts = {
     title: 'How it all began',
     lead: 'After 25 years of handball and a torn cruciate ligament during the Covid period, I decided to hang up my handball shoes. And suddenly I had quite a lot of free time.',
     journey: [
-      'Looking for another sport, I went out on my bike or for a run more and more often. Before long, though, I knew the area around my home by heart. So I needed a change of scenery.',
+      'Even in my handball days, I often went out on my bike or for a run as part of my training. So I already knew the area around my home almost by heart. While looking for another sport, I therefore wanted to discover new places and routes as well.',
       'That is why I set out in 2024 to go all the way around every larger lake in Switzerland once. When that was done, the question was what to do next.',
       'How about visiting every single municipality of Switzerland and Liechtenstein once?',
       'It was also a way to combine two of my interests: sports and software development. My sports watch has recorded my routes since 2017, so I could already draw on several years of activities and find out where I had been so far.',

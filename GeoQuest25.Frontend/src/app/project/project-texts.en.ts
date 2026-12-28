@@ -2,7 +2,7 @@ import { statistics } from '../map-data';
 import { formatDate, formatNumber } from '../shared/format';
 import { ProjectTexts } from './project-texts';
 
-const locale = 'en-GB';
+const locale = 'en-US';
 const number = (value: number) => formatNumber(value, locale);
 const date = (value: string) => formatDate(value, locale);
 
@@ -17,7 +17,7 @@ export const englishProjectTexts: ProjectTexts = {
       'How about visiting every single municipality in Switzerland and Liechtenstein?',
       "It was the perfect opportunity to combine two of my interests – sport and software development. My sports watch had been tracking my routes since 2017, so I already had several years' worth of GPS data to work with and could figure out where I'd already been.",
       "Originally, I planned to visit them all by the end of 2025. Turns out I'd been a little optimistic. By the end of the year, there were still quite a few gaps on the map.",
-      "To be fair, I wasn't particularly strict about what counted as a visit. I didn't have to make it to the village centre. Sometimes I barely crossed the municipal boundary. And yes, on more than one occasion, I cycled all the way up a remote mountain valley, only to turn around 100 metres after crossing the boundary.",
+      "To be fair, I wasn't particularly strict about what counted as a visit. I didn't have to make it to the village center. Sometimes I barely crossed the municipal boundary. And yes, on more than one occasion, I cycled all the way up a remote mountain valley, only to turn around 100 meters after crossing the boundary.",
       "Of course, I didn't always start from my doorstep either. I'd often take the train or drive to a particular region and do several activities while I was there.",
     ],
     lastMunicipality: `On ${date(statistics.latestVisit.date)}, I finally made it. ${statistics.latestVisit.name} in Valais was the last of the ${number(statistics.areas)} municipalities in Switzerland and Liechtenstein on my list.`,

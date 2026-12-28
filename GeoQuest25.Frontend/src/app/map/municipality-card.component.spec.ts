@@ -45,7 +45,7 @@ describe('MunicipalityCardComponent', () => {
     TestBed.inject(LanguageService).select('en');
     fixture.detectChanges();
     expect(textOf(fixture)).toContain('Canton of Ticino');
-    expect(textOf(fixture)).toContain('First visit 4 May 2024 Cycling, 84.3 km');
+    expect(textOf(fixture)).toContain('First visit May 4, 2024 Cycling, 84.3 km');
     localStorage.clear();
   });
 

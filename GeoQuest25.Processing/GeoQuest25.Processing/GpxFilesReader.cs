@@ -31,40 +31,68 @@ namespace GeoQuest25.Processing
             var settings = new XmlReaderSettings { IgnoreWhitespace = true, IgnoreComments = true };
             using var reader = XmlReader.Create(gpxFilePath, settings);
 
-            DateOnly? date = null;
-            var firstTrkptSeen = false;
+            string? type = null;
             var points = new List<Point>();
+            CoordinateZM? coordinate = null;
+            DateTime? start = null;
+            var insideTrack = false;
 
             while (reader.Read())
             {
                 if (reader.NodeType != XmlNodeType.Element) continue;
 
-                if (reader.LocalName == "trkpt")
+                switch (reader.LocalName)
                 {
-                    firstTrkptSeen = true;
-                    if (reader.GetAttribute("lat") is { } lat && reader.GetAttribute("lon") is { } lon)
-                        points.Add(GeometryFactory.CreatePoint(new Coordinate(ParseDegrees(lon), ParseDegrees(lat))));
-                }
-                else if (date is null && firstTrkptSeen && reader.LocalName == "time")
-                {
-                    // the <time> of the first trkpt determines the activity date
-                    date = DateOnly.FromDateTime(DateTime.Parse(reader.ReadElementContentAsString()));
+                    case "type":
+                        type = ReadText(reader);
+                        break;
+                    case "trkpt":
+                        insideTrack = true;
+                        coordinate = ReadCoordinate(reader);
+                        if (coordinate is not null)
+                            points.Add(GeometryFactory.CreatePoint(coordinate));
+                        break;
+                    case "ele" when coordinate is not null:
+                        coordinate.Z = ParseNumber(ReadText(reader));
+                        break;
+                    case "time" when insideTrack:
+                        var time = DateTime.Parse(ReadText(reader));
+                        start ??= time;
+                        if (coordinate is not null)
+                            coordinate.M = (time - DateTime.UnixEpoch).TotalSeconds;
+                        break;
                 }
             }
 
             return new GpxFile
             {
-                Date = date ?? DateOnly.FromDateTime(DateTime.MaxValue),
+                Name = Path.GetFileNameWithoutExtension(gpxFilePath),
+                Type = type ?? "",
+                Start = start ?? DateTime.MaxValue,
                 Points = points.ToArray()
             };
         }
 
-        private static double ParseDegrees(string degrees) => double.Parse(degrees, CultureInfo.InvariantCulture);
+        private static CoordinateZM? ReadCoordinate(XmlReader reader) =>
+            reader.GetAttribute("lat") is { } lat && reader.GetAttribute("lon") is { } lon
+                ? new CoordinateZM(ParseNumber(lon), ParseNumber(lat), double.NaN, double.NaN)
+                : null;
+
+        private static string ReadText(XmlReader reader)
+        {
+            reader.Read();
+            return reader.Value;
+        }
+
+        private static double ParseNumber(string number) => double.Parse(number, CultureInfo.InvariantCulture);
     }
 
     public record GpxFile
     {
-        public required DateOnly Date { get; init; }
+        public required string Name { get; init; }
+        public required string Type { get; init; }
+        public required DateTime Start { get; init; }
+        public DateOnly Date => DateOnly.FromDateTime(Start);
         public required Point[] Points { get; init; }
     }
 }

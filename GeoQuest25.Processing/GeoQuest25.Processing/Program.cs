@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using GeoQuest25.Processing;
+using GeoQuest25.Processing.Video;
 using Microsoft.Extensions.Configuration;
 using NetTopologySuite.Features;
 using NetTopologySuite.Geometries;
@@ -65,6 +66,14 @@ var doneGpxFiles = GpxFilesReader.ReadRecordedActivities(doneActivitiesFilePaths
 if (doneActivitiesFolder.IsTemporary)
     Directory.Delete(doneActivitiesFolder.Path, true);
 Console.WriteLine($"Number of gpx files from already done activities: {doneGpxFiles.Length}, skipped without coordinates: {doneActivitiesFilePaths.Length - doneGpxFiles.Length} ({stopwatch.Elapsed.TotalSeconds:F1}s)");
+
+if (args is ["video-data"])
+{
+    var videoDataPath = Path.Combine(repositoryRoot, "GeoQuest25.Video/public/journey.json");
+    VideoDataExporter.Export(municipalities, doneGpxFiles, videoDataPath);
+    Console.WriteLine($"Video data written to {videoDataPath} ({stopwatch.Elapsed.TotalSeconds:F1}s)");
+    return;
+}
 
 // read planned activities gpx files
 var plannedActivitiesFolder = await ResolveGpxFolderAsync("/01 Privat/10 Projekte/06_GeoQuest/03 GpxTours");
@@ -156,20 +165,13 @@ foreach (var municipality in municipalities)
 
 // SPECIAL CASE: there are two areas (tracked as municipalities) which are not realy municipalities, this areas are owned by two municipalities if one of
 // them is visited, the area is considered as visited too
-var cadenazzoMonteceneri = visited.Any(vm => vm.Name is "Cadenazzo" or "Monteceneri");
-if (cadenazzoMonteceneri)
+foreach (var (territory, owners) in SharedTerritories.Owners)
 {
-    var toMove = municipalities.Single(m => m.Name == "Comunanza Cadenazzo/Monteceneri");
-    if (todo.Remove(toMove))
-        visited.Add(toMove);
-}
+    if (!visited.Any(m => owners.Contains(m.Name))) continue;
 
-var capriscaLugano = visited.Any(vm => vm.Name is "Capriasca" or "Lugano");
-if (capriscaLugano)
-{
-    var toMove = municipalities.Single(m => m.Name == "Comunanza Capriasca/Lugano");
-    if (todo.Remove(toMove))
-        visited.Add(toMove);
+    var sharedTerritory = municipalities.Single(m => m.Name == territory);
+    if (todo.Remove(sharedTerritory))
+        visited.Add(sharedTerritory);
 }
 
 // delete old generated assets; they are not checked in, so after a fresh checkout (CI) the folder is empty

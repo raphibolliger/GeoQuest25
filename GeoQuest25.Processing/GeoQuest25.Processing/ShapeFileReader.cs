@@ -37,6 +37,7 @@ namespace GeoQuest25.Processing
                 var municipality = new Municipality
                 {
                     Name = name,
+                    SwissGeometry = geometry,
                     Feature = new Feature(transformedGeometry, attributes)
                 };
                 municipalities.Add(municipality);
@@ -105,6 +106,7 @@ namespace GeoQuest25.Processing
     {
         public required string Name { get; init; }
         public required Feature Feature { get; init; }
+        public required Geometry SwissGeometry { get; init; }
         public DateOnly? FirstVisit { get; set; }
         public bool IsPlanned { get; set; }
     }

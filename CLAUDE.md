@@ -4,10 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository layout
 
-Two independent sub-projects, no shared tooling at the root:
+Three independent sub-projects, no shared tooling at the root:
 
 - **`GeoQuest25.Frontend/`** — Angular 21 SPA that renders a Mapbox map of Swiss municipalities, colored by whether they've been visited or are still todo.
 - **`GeoQuest25.Processing/`** — .NET 9 console app that ingests Swiss-boundary shape files plus the author's personal GPX activity exports and emits the GeoJSON assets consumed by the frontend.
+- **`GeoQuest25.Video/`** — Remotion project for the video of the map filling up, see "Video". Runs only locally and is not part of the deployment.
 
 Deployment runs via `.github/workflows/run-processing.yml` ("Process and Deploy", on push to `main` or manual dispatch, live at https://raphibolliger.github.io/GeoQuest25/): the workflow runs the Processing pipeline on the runner, builds the frontend with the freshly generated assets and deploys to GitHub Pages. **The generated GeoJSON assets are never committed** — they are gitignored and only exist locally (after a local pipeline run) or inside a workflow run.
 
@@ -105,6 +106,7 @@ Icons and favicons live in `public/` (copied as-is by the `assets` glob in `angu
 Commands (run from `GeoQuest25.Processing/`):
 
 - `dotnet run --project GeoQuest25.Processing` — runs the full pipeline.
+- `dotnet run --project GeoQuest25.Processing -- video-data` — writes only the data for the video, see "Video".
 - `dotnet build` — compile only.
 
 What it does (`GeoQuest25.Processing/Program.cs`):
@@ -112,7 +114,7 @@ What it does (`GeoQuest25.Processing/Program.cs`):
 1. Reads `swissBOUNDARIES3D_1_5_TLM_HOHEITSGEBIET.shp` (Swiss municipalities, EPSG:2056 / CH1903+ LV95), reprojects to WGS84, and drops features whose `GEM_FLAECH == SEE_FLAECH` (lakes).
 2. Downloads two folders of `.gpx` files from Dropbox — "done" activities and "planned" activities. Done activities are selected by **content, not by filename**: every file with at least one track point with coordinates counts. Filenames follow the HealthFit app language (since late November 2026 "Gehen outdoor" instead of "Outdoor Walking"), and the GPX `<type>` is missing for some sports (e.g. snowboarding) and identical for indoor and outdoor. Indoor and strength workouts have track points without coordinates, so they drop out on their own; the log shows how many. Single points more than `TrackGaps.MaxPointGapMeters` (5 km) away from both neighbours are GPS outliers (seen in open water swims) and are removed before the municipality matching. All Dropbox downloads go through `DropboxDownloader.cs`: it lists the folder (`files/list_folder`) and downloads each file individually and in parallel (`files/download`) into a flat temp directory. It deliberately does **not** use `files/download_zip` — that endpoint truncates its stream server-side once the zip crosses ~4 GB (32-bit zip limit), producing a corrupt archive; the done-activities folder crossed that threshold in mid-2026.
 3. For each municipality, checks in parallel whether any GPX track point falls inside its polygon. Splits into `visited` / `todo`; visited ones get a `firstVisit` date, todo ones get `planned=true` if any planned route touches them.
-4. Hand-coded special cases merge two "Comunanza" shared-territory polygons into visited when either co-owning municipality has been visited.
+4. Two "Comunanza" shared-territory polygons count as visited when either co-owning municipality has been visited (`SharedTerritories.cs`, also used by the video export).
 5. Exports the GPX paths as lines (`TrackExporter.cs`), one `MultiLineString` feature per activity, simplified with Douglas-Peucker (~5 m, 5 decimal places):
    - **Done activities → `ExportPmTiles`**: split wherever consecutive points are more than `MaxPointGapMeters` (5 km) apart, then piped through **tippecanoe** into a `.pmtiles`. The threshold is deliberately high so it only catches genuine "paused the recording and resumed far away" jumps — a train ride between two stations, which would otherwise be drawn as a straight line across the countryside — while ordinary GPS drop-outs (short tunnels, lost signal) keep their connecting line. At 5 km only ~8 activities split; an earlier 200 m threshold was far too granular (~150 activities, cutting tunnels and ski lifts). tippecanoe must be on PATH: `brew install tippecanoe` locally; the workflow builds it from source (cached).
    - **Planned routes → `ExportGeoJson`**: plain GeoJSON, and **never split**. They come from a route planner, so they are continuous by construction and sampled far more sparsely (median ~27 m, up to ~650 m on straight stretches) — applying the 200 m threshold shredded them into dozens of fragments.
@@ -143,7 +145,35 @@ Set locally via `dotnet user-secrets set "Dropbox:AppKey" "..."` (run from `GeoQ
 
 It rounds the result to **5 decimal places (~1 m)**, which is the precision the transformation actually has; full double precision tripled the GeoJSON size (visited: 16.9 MB → 5.5 MB gzipped) for digits that are pure noise. Rounding is deterministic, so shared borders of neighbouring municipalities stay bit-identical — no gaps. Note this does *not* reduce the vertex count (1.15 M in `visited`, ~1.2 s of Mapbox processing on load); only topology-preserving simplification (e.g. via TopoJSON) would help there.
 
+## Video (`GeoQuest25.Video/`)
+
+A video of about 90 seconds (3840 × 2160, 60 fps, German texts) that marks all municipalities one after the other along the recorded routes. Built with [Remotion](https://www.remotion.dev) (free for individuals and small teams).
+
+Commands (run from `GeoQuest25.Video/`):
+
+- `npm run dev` — Remotion Studio with preview and render button.
+- `npm run render` — renders the video into `out/`.
+- `npm run download-relief` — fetches the relief image from swisstopo.
+- `npm run download-music` — fetches the music from Wikimedia Commons and checks its SHA-1.
+- `npm run lint` / `npm test` — ESLint and type check / tests of the timing.
+
+**Before the first preview**, create the three files in `public/`: the journey data via `video-data` (see Processing), the relief via `npm run download-relief` and the music via `npm run download-music`. The whole `public/` folder and `out/` are gitignored: `journey.json` contains the recorded routes, so **neither the data, the rendered video nor a music file may ever be committed** to this public repo.
+
+- **Journey data** (`Processing/Video/VideoDataExporter.cs`): the areas and all recorded activities in their order, in Swiss coordinates (LV95), so that the video needs no map projection. An activity that reached new municipalities (a "tour") also lists them with the meter at which each one was entered. All numbers in the video come from this file; none are typed by hand.
+- **The municipality matching uses the same WGS84 polygons as the app**, not the more precise LV95 originals. Orbe was only touched by three points right at its border and would be missing otherwise. Where polygons overlap (the app's polygons have no holes), the smaller one, the enclave, wins.
+- **Lift rides are left out** (`LiftRides.cs`): for snowboarding, every climb of more than 30 m between two turning points counts as a lift. These sections are neither drawn nor counted: distance, ascent and time in the video are all without lifts. A municipality that was only crossed on a lift still counts, as in the app.
+- **The numbers count all activities**, not only the tours: distance, ascent, time and the sports. They must add up to the same totals in the map scene and in both final pictures, so all of them come from `takeSnapshot` in `timeline.ts`. Only the tours are drawn while the map fills up; all other routes appear in the finale.
+- **"Downhill Skiing" counts as snowboarding** (`Sports.cs`): the author has no skis, the sport was only set wrong in the recording app.
+- **Unknown sports fail the export** on purpose (`Sports.cs`), so that a new sport gets a name and an icon (`sports.ts`) instead of being missing silently.
+- **Timing** (`timeline.ts`, pure and tested): each tour gets time according to its number of new municipalities, the other activities pass by quickly in between, with a slow start and end. The chapter times are in `chapters`.
+- **Drawing:** everything is a function of the frame number. The map is drawn on a canvas (`draw-map.ts`) without Mapbox, since loading tiles would make rendering slow and not repeatable.
+- **First and last municipality** (`MunicipalitySpotlight.tsx`): both get a close-up with name and date. The spotlights come from `timeline.ts`; the camera, the golden area and the flags in the final picture follow from them. The first one is shown before the journey starts, so its visit is moved there.
+- **Final picture** (`YearsOverview.tsx`): a timeline with the new municipalities of every year and the highlights that the video shows on the way, as flags at their exact date. A flag moves up a level when it would cover an earlier one.
+- **The Studio must not edit the code:** interactive editing is switched off in `remotion.config.ts`. Otherwise an arrow key moves the selected layer instead of the playhead and writes that into the source.
+- **Music** (`Soundtrack.tsx`): the last part of ["Pathfinder"](https://commons.wikimedia.org/wiki/File:Scott_Buckley_-_Pathfinder.oga) by Scott Buckley (CC BY 4.0), uncut up to its real ending. It is aligned from the end, so that it always stops together with the video. With the current chapter times, its accents fall on the first completed canton (about 23 s) and the last municipality (about 65.5 s); check that again after changing them.
+- **Attribution:** "© swisstopo" and the music credit must stay visible in the final picture. CC BY also requires the credit wherever the video is published.
+
 ## Cross-cutting notes
 
-- This is a personal hobby project; there is no test coverage on the Processing side and the Frontend ships with the default scaffolded test setup.
+- This is a personal hobby project; there is no test coverage on the Processing side.
 - The Mapbox access token is committed in `app.config.ts`. It's a public-scope token for this app and is expected to be there.

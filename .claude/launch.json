@@ -7,6 +7,13 @@
       "runtimeArgs": ["start"],
       "cwd": "GeoQuest25.Frontend",
       "port": 4200
+    },
+    {
+      "name": "video",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["remotion", "studio", "--no-open", "--port=3000"],
+      "cwd": "GeoQuest25.Video",
+      "port": 3000
     }
   ]
 }

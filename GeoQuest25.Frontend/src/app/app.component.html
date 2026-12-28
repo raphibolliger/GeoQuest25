@@ -133,7 +133,7 @@
 }
 
 <!-- info top right (visited and todo count) -->
-@if (visitedCount() && todoCount()) {
+@if (municipalitiesLoadingState() === 'done') {
   <div class="fixed top-[calc(env(safe-area-inset-top)+1rem)] right-[calc(env(safe-area-inset-right)+1rem)] bg-white p-2 rounded max-w-[50%]">
     {{ visitedCount() }} of {{ totalCount() }} visited <br />
     {{ todoCount() }} not visited

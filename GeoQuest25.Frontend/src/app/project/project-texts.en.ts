@@ -10,7 +10,7 @@ export const englishProjectTexts: ProjectTexts = {
   backToMap: 'Back to the map',
   idea: {
     title: 'How it all began',
-    lead: 'After 25 years of handball and a torn cruciate ligament during the Covid period, I decided to hang up my handball shoes. And suddenly I had quite a lot of free time.',
+    lead: 'After 25 years of handball, I tore my ACL during the Covid period and decided to hang up my handball shoes. And suddenly I had quite a lot of free time.',
     journey: [
       'Even in my handball days, I often went out on my bike or for a run as part of my training. So I already knew the area around my home almost by heart. While looking for another sport, I therefore wanted to discover new places and routes as well.',
       'That is why I set out in 2024 to go all the way around every larger lake in Switzerland once. When that was done, the question was what to do next.',

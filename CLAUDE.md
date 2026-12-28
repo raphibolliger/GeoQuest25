@@ -166,6 +166,8 @@ Commands (run from `GeoQuest25.Video/`):
 - **Unknown sports fail the export** on purpose (`Sports.cs`), so that a new sport gets a name and an icon (`sports.ts`) instead of being missing silently.
 - **Timing** (`timeline.ts`, pure and tested): each tour gets time according to its number of new municipalities, the other activities pass by quickly in between, with a slow start and end. The chapter times are in `chapters`.
 - **Drawing:** everything is a function of the frame number. The map is drawn on a canvas (`draw-map.ts`) without Mapbox, since loading tiles would make rendering slow and not repeatable.
+- **Final picture** (`YearsOverview.tsx`): a timeline with the new municipalities of every year and the highlights that the video shows on the way, as flags at their exact date. A flag moves up a level when it would cover an earlier one.
+- **The Studio must not edit the code:** interactive editing is switched off in `remotion.config.ts`. Otherwise an arrow key moves the selected layer instead of the playhead and writes that into the source.
 - **Music** (`Soundtrack.tsx`): the last part of ["Pathfinder"](https://commons.wikimedia.org/wiki/File:Scott_Buckley_-_Pathfinder.oga) by Scott Buckley (CC BY 4.0), uncut up to its real ending. It is aligned from the end, so that it always stops together with the video. With the current chapter times, its accents fall on the first completed canton (about 19 s) and the last municipality (about 62 s); check that again after changing them.
 - **Attribution:** "© swisstopo" and the music credit must stay visible in the final picture. CC BY also requires the credit wherever the video is published.
 

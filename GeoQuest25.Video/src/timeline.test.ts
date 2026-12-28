@@ -6,6 +6,7 @@ import {
   chapters,
   completionOf,
   takeSnapshot,
+  visitsByYear,
 } from "./timeline.ts";
 
 const area = (name: string, canton: number | null = 1): Area => ({
@@ -106,6 +107,32 @@ test("knows when a region is complete", () => {
     timeline.visits[1].second,
   );
   assert.equal(completionOf({ total: 2, visitSeconds: [5] }), undefined);
+});
+
+test("counts the new areas of every year, also of a year without any", () => {
+  const years = visitsByYear(timeline);
+  assert.deepEqual(
+    years.map(({ year }) => year),
+    [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+  );
+  assert.deepEqual(
+    years.map(({ visits }) => visits),
+    [2, 0, 0, 2, 0, 0, 0, 1, 0, 1],
+  );
+});
+
+test("knows the date of every highlight", () => {
+  assert.deepEqual(
+    Object.fromEntries(
+      timeline.callouts.map(({ title, date }) => [title, date]),
+    ),
+    {
+      "Erster Kanton komplett": "2017-04-06",
+      "Längste Tour": "2024-01-01",
+      Rekordtag: "2017-04-06",
+      "Auch komplett": "2020-01-01",
+    },
+  );
 });
 
 test("shows the highlights one at a time", () => {

@@ -8,13 +8,13 @@ import {
 } from "remotion";
 import { fadeInAndOut } from "./fade";
 import type { Journey, Sport } from "./journey";
-import { MunicipalityHistory } from "./MunicipalityHistory";
 import type { Scene } from "./scene";
 import { musicCredit } from "./Soundtrack";
 import { sportLabels } from "./sports";
 import { colors, formatNumber, readableOnMap } from "./theme";
 import type { Timeline } from "./timeline";
 import { chapters, sportsByActivities, takeSnapshot } from "./timeline";
+import { YearsOverview } from "./YearsOverview";
 
 const equatorKilometers = 40_075;
 const countingSeconds = 1.6;
@@ -107,9 +107,9 @@ export const Summary = ({ scene }: { readonly scene: Scene }) => {
         {describeAreas(journey)}
       </div>
 
-      <MunicipalityHistory timeline={timeline} />
+      <YearsOverview scene={scene} />
 
-      <div style={{ display: "flex", gap: 150, marginTop: 84 }}>
+      <div style={{ display: "flex", gap: 150, marginTop: 66 }}>
         <Figure value={result.activityCount} unit="Aktivitäten" />
         <Figure value={days} unit="Tage" />
         <Figure value={result.kilometers} unit="Kilometer" />

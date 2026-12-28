@@ -19,8 +19,10 @@ export const formatNumber = (value: number): string =>
   Math.round(value).toLocaleString("de-CH");
 
 export const formatDate = (isoDate: string): string =>
+  `${formatDayAndMonth(isoDate)} ${isoDate.slice(0, 4)}`;
+
+export const formatDayAndMonth = (isoDate: string): string =>
   new Date(`${isoDate}T12:00:00`).toLocaleDateString("de-CH", {
     day: "numeric",
     month: "long",
-    year: "numeric",
   });

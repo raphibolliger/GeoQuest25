@@ -31,11 +31,15 @@ export type RegionProgress = {
   readonly visitSeconds: readonly number[];
 };
 
-export type Callout = {
-  readonly start: number;
-  readonly end: number;
+export type Highlight = {
+  readonly date: string;
   readonly title: string;
   readonly text: string;
+};
+
+export type Callout = Highlight & {
+  readonly start: number;
+  readonly end: number;
 };
 
 export type Timeline = {
@@ -76,7 +80,7 @@ export const buildTimeline = (journey: Journey): Timeline => {
     tours,
     visits,
     regions,
-    callouts: findCallouts(activities, regions),
+    callouts: findCallouts(activities, tours, visits, regions),
   };
 };
 
@@ -136,6 +140,8 @@ export const completionOf = (region: RegionProgress): number | undefined =>
 
 const findCallouts = (
   activities: readonly TimedActivity[],
+  tours: readonly TimedActivity[],
+  visits: readonly TimedVisit[],
   regions: ReadonlyMap<string, RegionProgress>,
 ): Callout[] => {
   const recordDay = findRecordDay(activities);
@@ -147,43 +153,54 @@ const findCallouts = (
     .filter(({ second }) => second !== undefined)
     .sort((a, b) => a.second! - b.second!);
   const liechtenstein = regions.get(liechtensteinCode);
+  const visitAt = (second: number | undefined) => {
+    const visit = visits.find((candidate) => candidate.second === second);
+    return visit && { start: visit.second, date: tours[visit.tour].date };
+  };
 
   const candidates = [
     firstRegion && {
-      start: firstRegion.second!,
+      ...visitAt(firstRegion.second),
       title: "Erster Kanton komplett",
       text: regionNames[firstRegion.region],
     },
     {
       start: longestTour.start,
+      date: longestTour.date,
       title: "Längste Tour",
       text: `${Math.round(longestTour.meters / 1000)} km an einem Tag`,
     },
     {
       start: recordDay.start,
+      date: recordDay.date,
       title: "Rekordtag",
       text: `${recordDay.visits} neue Gemeinden`,
     },
     liechtenstein && {
-      start: completionOf(liechtenstein) ?? Infinity,
+      ...visitAt(completionOf(liechtenstein)),
       title: "Auch komplett",
       text: regionNames[liechtensteinCode],
     },
   ];
   return withoutOverlap(
-    candidates.filter(
-      (callout) => callout !== undefined && callout.start < Infinity,
-    ) as Omit<Callout, "end">[],
+    candidates.filter((callout) => callout?.start !== undefined) as Omit<
+      Callout,
+      "end"
+    >[],
   );
 };
 
 const findRecordDay = (
   activities: readonly TimedActivity[],
-): { start: number; visits: number } => {
-  const days = new Map<string, { start: number; visits: number }>();
+): { date: string; start: number; visits: number } => {
+  const days = new Map<
+    string,
+    { date: string; start: number; visits: number }
+  >();
   for (const { date, start, visits } of activities) {
     const day = days.get(date);
     days.set(date, {
+      date,
       start: day?.visits ? day.start : start,
       visits: (day?.visits ?? 0) + visits.length,
     });
@@ -191,6 +208,19 @@ const findRecordDay = (
   return [...days.values()].reduce((record, day) =>
     day.visits > record.visits ? day : record,
   );
+};
+
+export const visitsByYear = ({
+  tours,
+}: Timeline): { year: number; visits: number }[] => {
+  const firstYear = Number(tours[0].date.slice(0, 4));
+  const lastYear = Number(tours.at(-1)!.date.slice(0, 4));
+  return Array.from({ length: lastYear - firstYear + 1 }, (_, index) => ({
+    year: firstYear + index,
+    visits: tours
+      .filter((tour) => tour.date.startsWith(`${firstYear + index}-`))
+      .reduce((sum, tour) => sum + tour.visits.length, 0),
+  }));
 };
 
 const withoutOverlap = (callouts: Omit<Callout, "end">[]): Callout[] => {

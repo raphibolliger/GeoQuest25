@@ -31,7 +31,6 @@ export const GeoQuestVideo = () => {
         backgroundColor: colors.background,
         fontFamily,
         fontVariantNumeric: "tabular-nums",
-        translate: "-3px 0px",
       }}
     >
       <Soundtrack />

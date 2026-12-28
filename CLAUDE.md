@@ -32,7 +32,7 @@ Stack & conventions:
 - **The map is loaded with `@defer`** the first time the start page is open, so that `/projekt` loads neither Mapbox nor the municipalities. Afterwards it stays mounted and is only hidden (`invisible` + `inert`) on the project page, so going back does not load it again. The dev server with HMR loads deferred parts eagerly; check lazy loading with a production build.
 - **`viewChild()` must be `private readonly`, not `#private`** (Angular error NG1053).
 - **Mapbox via `ngx-mapbox-gl`.** The token is provided in `map-page.component.ts` via `provideMapboxGL`. The map renders two GeoJSON sources (`visited`, `todo`) loaded over HTTP from `src/assets/` and styled by reactive `FillPaint` expressions, plus a `tracks` vector source (PMTiles, off by default) that draws all done-activity GPX paths as lines. Mapbox GL JS (v3.21+) detects the `.pmtiles` extension natively and loads the file via HTTP range requests — no extra library needed. The planned routes are a third GeoJSON source drawn in red. Like the tracks they are only visible with the routes secret, see "Recorded and planned routes are gated by a secret".
-- **Layer order does not depend on loading order.** The invisible layer `routes-start` separates municipalities and routes: municipality layers are added with `before="routes-start"`, tracks and planned routes above it. Without it, routes switched on before the municipalities had loaded ended up below the fills.
+- **Layer order does not depend on loading order.** Two invisible layers separate the groups: municipality layers are added with `before="routes-start"`, all kinds of routes with `before="routes-end"`, and the selected municipality (white) lies above both, since dense routes would otherwise cover it. Without it, routes switched on before the municipalities had loaded ended up below the fills.
 - **`mapboxgl.workerUrl` is deliberately overridden in `map-page.component.ts`** to load the map worker from `assets/mapbox-gl-csp-worker.js` (copied from `node_modules` via the `assets` config in `angular.json`). Without this, the Vite dev server mangles the inlined worker blob and the PMTiles tile-provider plugin fails to load inside the worker (`__vite__injectQuery is not defined`) — tracks then silently don't render under `npm start`. Don't remove it.
 - **Styling:** Tailwind v4 (via `@tailwindcss/postcss`) with the theme colors `night`, `panel`, `muted` and `gold` in `styles.scss` (same colors as the video), SCSS for component styles. Prettier with an Angular HTML parser override.
 - **No fonts or icons from Google.** Inter comes from `@fontsource-variable/inter`, the icons are single SVG paths in `shared/icons.ts` (from Material Symbols, Apache 2.0). A new icon needs its path added there.
@@ -54,7 +54,12 @@ Stack & conventions:
 
 ### Project page
 
-`/projekt`: first the author's story behind the project (`idea`), then the video without any text around it, figures, sports, questions and answers, sources. The video is embedded from YouTube (`youtube-nocookie.com`) and connects there only after a click. **As long as `youTubeId` in `project-page.component.ts` is `undefined`, a preview picture says that the video follows.** `public/video-preview.jpg` is the title frame of the video and shows no routes.
+`/projekt`: first the author's story behind the project (`idea`), then the video without any text around it, the photos, figures, sports, questions and answers, sources. The video is embedded from YouTube (`youtube-nocookie.com`) and connects there only after a click. **As long as `youTubeId` in `project-page.component.ts` is `undefined`, a preview picture says that the video follows.** `public/video-preview.jpg` is the title frame of the video and shows no routes.
+
+The photos (`photo-show.component.ts`) change on their own every 5 seconds, without captions. The next one is loaded in advance, and the change waits for it. With reduced motion the show starts paused. Rules for the files in `public/photos/`:
+
+- WebP, 1600 × 1200 (portrait 900 × 1200), numbered from `01.webp` in the order they were taken. After adding or removing one, adapt `photoCount`.
+- **No metadata** (place, time, camera) and no readable number plates, because the repository is public. Never commit an original.
 
 ### Addresses and page metadata
 

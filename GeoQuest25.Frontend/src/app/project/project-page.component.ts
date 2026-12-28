@@ -5,6 +5,7 @@ import { IconComponent } from '../shared/icon.component';
 import { Language, LanguageService } from '../shared/language';
 import { LanguageSwitchComponent } from '../shared/language-switch.component';
 import { mostFrequentFirst } from '../shared/sports';
+import { PhotoShowComponent } from './photo-show.component';
 import { ProjectTexts } from './project-texts';
 import { germanProjectTexts } from './project-texts.de';
 import { englishProjectTexts } from './project-texts.en';
@@ -16,7 +17,7 @@ const projectTexts: Record<Language, ProjectTexts> = { de: germanProjectTexts, e
 
 @Component({
   selector: 'app-project-page',
-  imports: [RouterLink, IconComponent, LanguageSwitchComponent, VideoComponent],
+  imports: [RouterLink, IconComponent, LanguageSwitchComponent, PhotoShowComponent, VideoComponent],
   templateUrl: './project-page.component.html',
 })
 export class ProjectPageComponent {

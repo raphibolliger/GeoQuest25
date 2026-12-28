@@ -33,6 +33,7 @@ export const germanProjectTexts: ProjectTexts = {
     comingSoon: 'Das Video folgt in Kürze',
     play: 'Video abspielen',
   },
+  photos: { title: 'Fotos von unterwegs', pause: 'Fotos anhalten', play: 'Fotos abspielen' },
   sportsTitle: 'Aktivitäten nach Sportart',
   questions: {
     title: 'Fragen und Antworten',

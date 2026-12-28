@@ -56,16 +56,6 @@
     }
   </fieldset>
 
-  <fieldset>
-    <legend class="menu-title">{{ texts().menu.overlaysTitle }}</legend>
-    @for (overlay of overlays(); track overlay.name) {
-      @let isShown = view.overlays[overlay.name];
-      <label [appMenuEntry]="texts().menu.overlays[overlay.name]" [icon]="overlay.icon">
-        <input type="checkbox" role="switch" class="menu-switch" [checked]="isShown()" (change)="isShown.set(!isShown())" />
-      </label>
-    }
-  </fieldset>
-
   <section>
     <h2 class="menu-title">{{ texts().menu.moreTitle }}</h2>
     <a [appMenuEntry]="texts().menu.project" icon="project" routerLink="/projekt"></a>
@@ -81,6 +71,16 @@
       <app-language-switch />
     </div>
   </section>
+
+  <fieldset>
+    <legend class="menu-title">{{ texts().menu.overlaysTitle }}</legend>
+    @for (overlay of overlays(); track overlay.name) {
+      @let isShown = view.overlays[overlay.name];
+      <label [appMenuEntry]="texts().menu.overlays[overlay.name]" [icon]="overlay.icon">
+        <input type="checkbox" role="switch" class="menu-switch" [checked]="isShown()" (change)="isShown.set(!isShown())" />
+      </label>
+    }
+  </fieldset>
 </nav>
 
 <app-routes-secret-dialog #secretDialog />

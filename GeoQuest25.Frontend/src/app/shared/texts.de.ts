@@ -36,7 +36,7 @@ export const germanTexts: Texts = {
     language: 'Sprache',
   },
   hint: (total) => `Alle ${total} Gemeinden der Schweiz und Liechtensteins, sportlich besucht. Tippe auf eine Gemeinde.`,
-  routesHidden: 'Aus der Nähe sind die Routen ausgeblendet. Zoome etwas heraus.',
+  routesHidden: 'Aus Datenschutzgründen sind die Routen nur aus der Ferne sichtbar. Zoome etwas heraus.',
   positionProblems: {
     denied: 'Der Zugriff auf deinen Standort ist nicht erlaubt.',
     unavailable: 'Dein Standort ist gerade nicht verfügbar.',

@@ -36,7 +36,7 @@ export const englishTexts: Texts = {
     language: 'Language',
   },
   hint: (total) => `All ${total} municipalities of Switzerland and Liechtenstein, visited by sport. Tap a municipality.`,
-  routesHidden: 'The routes are hidden up close. Zoom out a little.',
+  routesHidden: 'For privacy reasons, the routes are visible only from a distance. Zoom out a little.',
   positionProblems: {
     denied: 'Access to your location is not allowed.',
     unavailable: 'Your location is not available right now.',

@@ -72,15 +72,6 @@ export const YearsOverview = ({ scene }: { readonly scene: Scene }) => {
         neue Gemeinden pro Jahr
       </text>
 
-      {placeFlags(highlightsOf(timeline), xOf).map((placedFlag) => (
-        <g
-          key={placedFlag.title}
-          opacity={opacityAt(Date.parse(placedFlag.date))}
-        >
-          <FlagOnPole flagOnLine={placedFlag} />
-        </g>
-      ))}
-
       <line
         x1={0}
         x2={width}
@@ -137,6 +128,15 @@ export const YearsOverview = ({ scene }: { readonly scene: Scene }) => {
           </g>
         );
       })}
+
+      {placeFlags(highlightsOf(timeline), xOf).map((placedFlag) => (
+        <g
+          key={placedFlag.title}
+          opacity={opacityAt(Date.parse(placedFlag.date))}
+        >
+          <FlagOnPole flagOnLine={placedFlag} />
+        </g>
+      ))}
     </svg>
   );
 };

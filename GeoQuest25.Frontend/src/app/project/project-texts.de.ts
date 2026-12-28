@@ -82,7 +82,6 @@ export const germanProjectTexts: ProjectTexts = {
       { name: 'Mapbox', url: 'https://www.mapbox.com/about/maps/', description: 'Kartenhintergrund, mit Daten von OpenStreetMap' },
       { name: 'Mapterhorn', url: 'https://mapterhorn.com/attribution', description: '3D-Gelände' },
       { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', description: 'Grosse Flüsse Europas' },
-      { name: 'Scott Buckley', url: 'https://www.scottbuckley.com.au', description: 'Musik im Video: «Pathfinder», gekürzt, CC BY 4.0' },
       { name: 'GitHub', url: 'https://github.com/raphibolliger/GeoQuest25', description: 'Quellcode dieser Webseite' },
     ],
   },

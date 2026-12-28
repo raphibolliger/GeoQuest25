@@ -86,7 +86,6 @@ export const englishProjectTexts: ProjectTexts = {
       { name: 'Mapbox', url: 'https://www.mapbox.com/about/maps/', description: 'Base map, with data by OpenStreetMap' },
       { name: 'Mapterhorn', url: 'https://mapterhorn.com/attribution', description: '3D terrain' },
       { name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', description: 'Major rivers of Europe' },
-      { name: 'Scott Buckley', url: 'https://www.scottbuckley.com.au', description: 'Music in the video: "Pathfinder", shortened, CC BY 4.0' },
       { name: 'GitHub', url: 'https://github.com/raphibolliger/GeoQuest25', description: 'Source code of this website' },
     ],
   },

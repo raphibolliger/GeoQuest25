@@ -38,7 +38,7 @@ describe('LanguageService', () => {
     expect(service.formatDate('2026-12-27')).toBe('27. Dezember 2026');
     expect(service.formatNumber(2.14, 1)).toBe('2.1');
     service.select('en');
-    expect(service.formatDate('2026-12-27')).toBe('27 December 2026');
+    expect(service.formatDate('2026-12-27')).toBe('December 27, 2026');
     expect(service.formatNumber(2137)).toBe('2,137');
   });
 });

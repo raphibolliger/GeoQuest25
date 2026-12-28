@@ -13,7 +13,11 @@
     <section class="mx-auto grid max-w-2xl gap-4 text-lg leading-relaxed">
       <h1 class="text-4xl font-extrabold sm:text-6xl">{{ texts().idea.title }}</h1>
       <p class="text-xl leading-snug font-semibold text-gold sm:text-2xl">{{ texts().idea.lead }}</p>
-      @for (paragraph of texts().idea.paragraphs; track $index) {
+      @for (paragraph of texts().idea.journey; track $index) {
+        <p>{{ paragraph }}</p>
+      }
+      <p class="text-xl leading-snug font-semibold text-gold sm:text-2xl">{{ texts().idea.lastMunicipality }}</p>
+      @for (paragraph of texts().idea.outlook; track $index) {
         <p>{{ paragraph }}</p>
       }
     </section>

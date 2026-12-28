@@ -2,21 +2,29 @@ import { statistics } from '../map-data';
 import { formatDate, formatNumber } from '../shared/format';
 import { ProjectTexts } from './project-texts';
 
-const locale = 'en-GB';
+const locale = 'en-US';
 const number = (value: number) => formatNumber(value, locale);
 const date = (value: string) => formatDate(value, locale);
 
 export const englishProjectTexts: ProjectTexts = {
   backToMap: 'Back to the map',
   idea: {
-    title: 'Project idea',
-    lead: 'After 25 years of handball and a torn cruciate ligament during the Covid period, I decided to stop playing.',
-    paragraphs: [
-      'Suddenly I had a lot of time and was looking for alternatives. After many bike rides and runs, I knew the area around home almost by heart. That led to the idea of always looking for new routes and places. It started in 2024, when I went all the way around every larger Swiss lake once.',
-      'In 2025 came the idea of visiting every municipality of Switzerland and Liechtenstein once. It also let me combine sports with software. The basis was my recordings, which go back to 2017. Only since then has my sports watch recorded the routes as well.',
-      `My goal was to complete all municipalities by the end of 2025. That challenge turned out to be a bit too big, and quite a few were left over. On ${date(statistics.latestVisit.date)} I finally visited the last one, ${statistics.latestVisit.name}. The municipal borders are still those from the beginning of 2025.`,
-      'I did not visit every municipality in its center. Some I only touched briefly. And on some climbs to the far end of a mountain valley, I turned around just 100 meters after the municipal border.',
-      'I did not always start from home either. I often traveled to a region by train or car and did several tours there.',
+    title: 'How it all began',
+    lead: 'After 25 years of playing handball, I tore my ACL during the pandemic and decided it was time to hang up my shoes. And suddenly, I had quite a bit of free time on my hands.',
+    journey: [
+      'Back in my handball days, I did a lot of running and cycling as part of my training. By then, I knew the area around my home like the back of my hand. So when I started looking for a new sporting challenge, I figured I might as well discover some new places and routes along the way.',
+      "In 2024, I set myself the challenge of going all the way around every major lake in Switzerland. Once I'd done that, the obvious question was… what's next?",
+      'How about visiting every single municipality in Switzerland and Liechtenstein?',
+      "It was the perfect opportunity to combine two of my interests – sport and software development. My sports watch had been tracking my routes since 2017, so I already had several years' worth of GPS data to work with and could figure out where I'd already been.",
+      "Originally, I planned to visit them all by the end of 2025. Turns out I'd been a little optimistic. By the end of the year, there were still quite a few gaps on the map.",
+      "To be fair, I wasn't particularly strict about what counted as a visit. I didn't have to make it to the village center. Sometimes I barely crossed the municipal boundary. And yes, on more than one occasion, I cycled all the way up a remote mountain valley, only to turn around 100 meters after crossing the boundary.",
+      "Of course, I didn't always start from my doorstep either. I'd often take the train or drive to a particular region and do several activities while I was there.",
+    ],
+    lastMunicipality: `On ${date(statistics.latestVisit.date)}, I finally made it. ${statistics.latestVisit.name} in Valais was the last of the ${number(statistics.areas)} municipalities in Switzerland and Liechtenstein on my list.`,
+    outlook: [
+      "Over the past few years, I've had the chance to explore the whole of Switzerland and have come across surprisingly few places I didn't like.",
+      "But I'm not quite done with Switzerland yet. There are still a few municipalities I've barely set foot in that I'd love to explore properly, gradually filling in the remaining gaps on the map. This time, though, with no particular goal in mind and, most importantly, no deadline.",
+      "And what's next? Honestly, I have no idea yet.",
     ],
   },
   figures: {

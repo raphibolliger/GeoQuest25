@@ -6,7 +6,7 @@ import { englishTexts } from './texts.en';
 
 export type Language = 'de' | 'en';
 
-export const locales: Readonly<Record<Language, string>> = { de: 'de-CH', en: 'en-GB' };
+export const locales: Readonly<Record<Language, string>> = { de: 'de-CH', en: 'en-US' };
 
 const texts: Readonly<Record<Language, Texts>> = { de: germanTexts, en: englishTexts };
 

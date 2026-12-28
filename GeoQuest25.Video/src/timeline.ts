@@ -2,13 +2,16 @@ import type { Activity, Journey, Sport } from "./journey";
 import { liechtensteinCode, regionNames, regionOf } from "./regions.ts";
 
 export const chapters = {
-  journeyStart: 4,
-  journeyEnd: 61,
-  finaleStart: 64.5,
-  worldStart: 69,
-  summaryStart: 74,
-  end: 87,
+  firstMunicipalityStart: 4,
+  journeyStart: 7.5,
+  journeyEnd: 64.5,
+  finaleStart: 68,
+  worldStart: 72.5,
+  summaryStart: 77.5,
+  end: 90.5,
 };
+
+const firstVisitSecond = chapters.firstMunicipalityStart + 0.6;
 
 const slowdownAtBothEnds = 0.6;
 const tourWeight = 3;
@@ -42,12 +45,20 @@ export type Callout = Highlight & {
   readonly end: number;
 };
 
+export type Spotlight = Highlight & {
+  readonly headline: string;
+  readonly area: number;
+  readonly start: number;
+  readonly end: number;
+};
+
 export type Timeline = {
   readonly activities: readonly TimedActivity[];
   readonly tours: readonly TimedActivity[];
   readonly visits: readonly TimedVisit[];
   readonly regions: ReadonlyMap<string, RegionProgress>;
   readonly callouts: readonly Callout[];
+  readonly spotlights: readonly Spotlight[];
 };
 
 export type Snapshot = {
@@ -64,16 +75,7 @@ export type Snapshot = {
 export const buildTimeline = (journey: Journey): Timeline => {
   const activities = scheduleActivities(journey.activities);
   const tours = activities.filter((activity) => activity.visits.length > 0);
-  const visits = tours.flatMap((tour, index) =>
-    tour.visits.map((visit) => ({
-      area: visit.area,
-      tour: index,
-      second:
-        tour.start +
-        (tour.end - tour.start) *
-          (tour.meters === 0 ? 1 : visit.meters / tour.meters),
-    })),
-  );
+  const visits = scheduleVisits(tours);
   const regions = collectRegions(journey, visits);
   return {
     activities,
@@ -81,6 +83,7 @@ export const buildTimeline = (journey: Journey): Timeline => {
     visits,
     regions,
     callouts: findCallouts(activities, tours, visits, regions),
+    spotlights: findSpotlights(journey, tours, visits),
   };
 };
 
@@ -107,6 +110,48 @@ const secondAt = (progress: number): number => {
     chapters.journeyStart +
     eased * (chapters.journeyEnd - chapters.journeyStart)
   );
+};
+
+const scheduleVisits = (tours: readonly TimedActivity[]): TimedVisit[] => {
+  const [firstVisit, ...laterVisits] = tours.flatMap((tour, index) =>
+    tour.visits.map((visit) => ({
+      area: visit.area,
+      tour: index,
+      second:
+        tour.start +
+        (tour.end - tour.start) *
+          (tour.meters === 0 ? 1 : visit.meters / tour.meters),
+    })),
+  );
+  return [{ ...firstVisit, second: firstVisitSecond }, ...laterVisits];
+};
+
+const findSpotlights = (
+  { areas }: Journey,
+  tours: readonly TimedActivity[],
+  visits: readonly TimedVisit[],
+): Spotlight[] => {
+  const describe = ({ area, tour }: TimedVisit) => ({
+    area,
+    date: tours[tour].date,
+    text: areas[area].name,
+  });
+  return [
+    {
+      ...describe(visits[0]),
+      title: "Erste Gemeinde",
+      headline: "Die erste Gemeinde",
+      start: chapters.firstMunicipalityStart,
+      end: chapters.journeyStart,
+    },
+    {
+      ...describe(visits.at(-1)!),
+      title: "Letzte Gemeinde",
+      headline: "Die letzte Gemeinde",
+      start: chapters.journeyEnd,
+      end: chapters.finaleStart,
+    },
+  ];
 };
 
 const collectRegions = (

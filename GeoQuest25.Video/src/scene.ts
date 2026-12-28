@@ -1,4 +1,4 @@
-import type { Position } from "./camera";
+import type { Camera, CloseUp, Position } from "./camera";
 import type { Journey } from "./journey";
 import { regionOf } from "./regions";
 import { waitForFont } from "./theme";
@@ -14,9 +14,14 @@ const reliefBounds = {
   north: 1_308_000,
 };
 
+export const visitGlowSeconds = 0.9;
+export const spotlightAfterglowSeconds = 1.5;
+const closeUpAreaPixels = 628;
+
 export type SceneArea = {
   readonly path: Path2D;
   readonly visitSecond: number;
+  readonly glowEndSecond: number;
   readonly regionCompletedSecond: number;
 };
 
@@ -27,7 +32,7 @@ export type Scene = {
   readonly countryPath: Path2D;
   readonly tourPaths: readonly Path2D[];
   readonly otherRoutePaths: readonly Path2D[];
-  readonly lastVisit: Position;
+  readonly closeUps: readonly CloseUp[];
   readonly relief: HTMLCanvasElement;
   readonly reliefBounds: typeof reliefBounds;
 };
@@ -49,15 +54,21 @@ export const loadScene = async (
     const region = regionOf(area);
     const progress =
       region === undefined ? undefined : timeline.regions.get(region);
+    const visitSecond = visitSeconds.get(index) ?? Infinity;
+    const spotlight = timeline.spotlights.find(
+      (candidate) => candidate.area === index,
+    );
     return {
       path: polygonPath(area.rings),
-      visitSecond: visitSeconds.get(index) ?? Infinity,
+      visitSecond,
+      glowEndSecond: spotlight
+        ? spotlight.end + spotlightAfterglowSeconds
+        : visitSecond + visitGlowSeconds,
       regionCompletedSecond: (progress && completionOf(progress)) ?? Infinity,
     };
   });
   const countryPath = new Path2D();
   areas.forEach((area) => countryPath.addPath(area.path));
-  const lastArea = journey.areas[timeline.visits.at(-1)!.area];
   return {
     journey,
     timeline,
@@ -67,7 +78,11 @@ export const loadScene = async (
     otherRoutePaths: timeline.activities
       .filter((activity) => activity.visits.length === 0)
       .map((activity) => routePath(activity.lines)),
-    lastVisit: centerOf(lastArea.rings[0]),
+    closeUps: timeline.spotlights.map(({ start, end, area }) => ({
+      start,
+      end,
+      camera: closeUpOf(journey.areas[area].rings[0]),
+    })),
     relief: cutOutRelief(reliefImage, countryPath),
     reliefBounds,
   };
@@ -127,11 +142,13 @@ const addLine = (path: Path2D, line: readonly number[], stride: number) => {
   }
 };
 
-const centerOf = (ring: readonly number[]): Position => {
+const closeUpOf = (ring: readonly number[]): Camera => {
   const easts = ring.filter((_, index) => index % 2 === 0);
   const norths = ring.filter((_, index) => index % 2 === 1);
+  const [west, east] = [Math.min(...easts), Math.max(...easts)];
+  const [south, north] = [Math.min(...norths), Math.max(...norths)];
   return {
-    east: (Math.min(...easts) + Math.max(...easts)) / 2,
-    north: (Math.min(...norths) + Math.max(...norths)) / 2,
+    center: { east: (west + east) / 2, north: (south + north) / 2 },
+    metersPerPixel: Math.max(east - west, north - south) / closeUpAreaPixels,
   };
 };

@@ -9,7 +9,7 @@ import {
 } from "remotion";
 import { Dashboard } from "./Dashboard";
 import { AroundTheWorld, Summary } from "./Finale";
-import { LastMunicipality } from "./LastMunicipality";
+import { MunicipalitySpotlight } from "./MunicipalitySpotlight";
 import type { Scene } from "./scene";
 import { loadScene } from "./scene";
 import { Soundtrack } from "./Soundtrack";
@@ -43,16 +43,22 @@ export const GeoQuestVideo = () => {
       >
         <Dashboard scene={scene} />
       </Sequence>
-      <Sequence name="Titel" durationInFrames={chapters.journeyStart * fps}>
-        <Title />
-      </Sequence>
       <Sequence
-        name="Letzte Gemeinde"
-        from={chapters.journeyEnd * fps}
-        durationInFrames={(chapters.finaleStart - chapters.journeyEnd) * fps}
+        name="Titel"
+        durationInFrames={chapters.firstMunicipalityStart * fps}
       >
-        <LastMunicipality scene={scene} />
+        <Title timeline={scene.timeline} />
       </Sequence>
+      {scene.timeline.spotlights.map((spotlight) => (
+        <Sequence
+          key={spotlight.title}
+          name={spotlight.title}
+          from={spotlight.start * fps}
+          durationInFrames={(spotlight.end - spotlight.start) * fps}
+        >
+          <MunicipalitySpotlight spotlight={spotlight} />
+        </Sequence>
+      ))}
       <Sequence
         name="Um die Welt"
         from={chapters.worldStart * fps}

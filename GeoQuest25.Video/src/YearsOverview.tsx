@@ -11,12 +11,19 @@ const lineY = 575;
 const drawSeconds = { start: 0.8, end: 6 };
 const fadeInDays = 100;
 
-const flag = { height: 148, gap: 22, padding: 30, poleBelow: 46 };
+const flag = {
+  height: 148,
+  gap: 22,
+  padding: 30,
+  poleBelow: 46,
+  poleWidth: 6,
+};
 const flagTitle = { fontFamily, fontWeight: 500, fontSize: 42 };
 const flagText = { fontFamily, fontWeight: 800, fontSize: 58 };
 
 type Flag = Highlight & {
   readonly x: number;
+  readonly left: number;
   readonly width: number;
   readonly level: number;
 };
@@ -65,7 +72,7 @@ export const YearsOverview = ({ scene }: { readonly scene: Scene }) => {
         neue Gemeinden pro Jahr
       </text>
 
-      {placeFlags(highlightsOf(scene), xOf).map((placedFlag) => (
+      {placeFlags(highlightsOf(timeline), xOf).map((placedFlag) => (
         <g
           key={placedFlag.title}
           opacity={opacityAt(Date.parse(placedFlag.date))}
@@ -135,21 +142,25 @@ export const YearsOverview = ({ scene }: { readonly scene: Scene }) => {
 };
 
 const FlagOnPole = ({ flagOnLine }: { readonly flagOnLine: Flag }) => {
-  const { x, level, title, text, date } = flagOnLine;
+  const { x, left, level, title, text, date } = flagOnLine;
   const bottom = lineY - flag.poleBelow - level * (flag.height + flag.gap);
   const top = bottom - flag.height;
-  const left = x - flagOnLine.width;
   return (
     <g style={{ textShadow: "none", fontVariantNumeric: "normal" }}>
       <line
-        x1={x - 3}
-        x2={x - 3}
+        x1={x - flag.poleWidth / 2}
+        x2={x - flag.poleWidth / 2}
         y1={bottom - 30}
         y2={lineY}
         stroke={colors.gold}
-        strokeWidth={6}
+        strokeWidth={flag.poleWidth}
       />
-      <circle cx={x - 3} cy={lineY} r={18} fill={colors.text} />
+      <circle
+        cx={x - flag.poleWidth / 2}
+        cy={lineY}
+        r={18}
+        fill={colors.text}
+      />
       <rect
         x={left}
         y={top}
@@ -188,22 +199,8 @@ const describeTitle = ({
 }: Pick<Highlight, "title" | "date">): string =>
   `${title}, ${formatDayAndMonth(date)}`;
 
-const highlightsOf = ({ journey, timeline }: Scene): Highlight[] => [
-  ...timeline.callouts,
-  lastMunicipalityOf(journey.areas, timeline),
-];
-
-const lastMunicipalityOf = (
-  areas: Scene["journey"]["areas"],
-  { visits, tours }: Timeline,
-): Highlight => {
-  const lastVisit = visits.at(-1)!;
-  return {
-    date: tours[lastVisit.tour].date,
-    title: "Letzte Gemeinde",
-    text: areas[lastVisit.area].name,
-  };
-};
+const highlightsOf = ({ callouts, spotlights }: Timeline): Highlight[] =>
+  [...callouts, ...spotlights].sort((a, b) => a.date.localeCompare(b.date));
 
 const placeFlags = (
   highlights: readonly Highlight[],
@@ -213,12 +210,14 @@ const placeFlags = (
   for (const highlight of highlights) {
     const x = xOf(Date.parse(highlight.date));
     const flagWidth = widthOf(highlight);
+    const left = x < flagWidth ? x - flag.poleWidth : x - flagWidth;
     const coveredLevels = flags
-      .filter((placed) => placed.x + flag.gap > x - flagWidth)
+      .filter((placed) => placed.left + placed.width + flag.gap > left)
       .map((placed) => placed.level);
     flags.push({
       ...highlight,
       x,
+      left,
       width: flagWidth,
       level: Math.max(-1, ...coveredLevels) + 1,
     });

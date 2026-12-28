@@ -12,7 +12,7 @@ export const SwissMap = ({ scene }: { readonly scene: Scene }) => {
 
   useLayoutEffect(() => {
     const context = canvas.current!.getContext("2d")!;
-    drawMap(context, scene, cameraAt(second, scene.lastVisit), second);
+    drawMap(context, scene, cameraAt(second, scene.closeUps), second);
   }, [scene, second]);
 
   return <canvas ref={canvas} width={width} height={height} />;

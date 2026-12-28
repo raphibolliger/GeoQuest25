@@ -1,16 +1,15 @@
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { fadeInAndOut } from "./fade";
-import type { Scene } from "./scene";
 import { colors, formatDate, readableOnMap } from "./theme";
+import type { Spotlight } from "./timeline";
 
-export const LastMunicipality = ({
-  scene: { journey, timeline },
+export const MunicipalitySpotlight = ({
+  spotlight: { headline, text, date },
 }: {
-  readonly scene: Scene;
+  readonly spotlight: Spotlight;
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
-  const lastVisit = timeline.visits.at(-1)!;
 
   return (
     <AbsoluteFill
@@ -24,7 +23,7 @@ export const LastMunicipality = ({
         opacity: fadeInAndOut(frame / fps, 0, durationInFrames / fps, 0.4),
       }}
     >
-      <div style={{ fontSize: 96, fontWeight: 500 }}>Die letzte Gemeinde</div>
+      <div style={{ fontSize: 96, fontWeight: 500 }}>{headline}</div>
       <div
         style={{
           fontSize: 300,
@@ -33,11 +32,9 @@ export const LastMunicipality = ({
           color: colors.gold,
         }}
       >
-        {journey.areas[lastVisit.area].name}
+        {text}
       </div>
-      <div style={{ fontSize: 96, fontWeight: 500 }}>
-        {formatDate(timeline.tours[lastVisit.tour].date)}
-      </div>
+      <div style={{ fontSize: 96, fontWeight: 500 }}>{formatDate(date)}</div>
     </AbsoluteFill>
   );
 };

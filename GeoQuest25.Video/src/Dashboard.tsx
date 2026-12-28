@@ -36,7 +36,7 @@ export const Dashboard = ({ scene }: { readonly scene: Scene }) => {
   );
   const detailsOpacity = fadeInAndOut(
     second,
-    chapters.journeyStart - 0.4,
+    chapters.journeyStart,
     detailsEnd,
   );
 
@@ -56,7 +56,7 @@ export const Dashboard = ({ scene }: { readonly scene: Scene }) => {
           top: 90,
           opacity: fadeInAndOut(
             second,
-            chapters.journeyStart - 0.4,
+            chapters.firstMunicipalityStart - 0.4,
             chapters.finaleStart + 0.6,
           ),
         }}

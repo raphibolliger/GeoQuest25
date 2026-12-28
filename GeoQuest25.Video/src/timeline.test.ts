@@ -135,6 +135,19 @@ test("knows the date of every highlight", () => {
   );
 });
 
+test("puts the first and the last area into the spotlight", () => {
+  assert.deepEqual(
+    timeline.spotlights.map(({ text, date }) => [text, date]),
+    [
+      ["C", "2017-04-06"],
+      ["F", "2026-01-01"],
+    ],
+  );
+  const { start, end } = timeline.spotlights[0];
+  assert.equal(takeSnapshot(timeline, start).visitedCount, 0);
+  assert.equal(takeSnapshot(timeline, end).visitedCount, 1);
+});
+
 test("shows the highlights one at a time", () => {
   const { callouts } = timeline;
   assert.deepEqual(

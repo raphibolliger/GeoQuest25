@@ -16,8 +16,8 @@ export const sportLabels: Readonly<
   Record<Sport, { readonly name: string; readonly Icon: IconType }>
 > = {
   cycling: { name: "Velo", Icon: MdDirectionsBike },
-  walking: { name: "Zu Fuss", Icon: MdDirectionsWalk },
-  running: { name: "Laufen", Icon: MdDirectionsRun },
+  walking: { name: "Spazieren", Icon: MdDirectionsWalk },
+  running: { name: "Joggen", Icon: MdDirectionsRun },
   hiking: { name: "Wandern", Icon: MdHiking },
   snowboarding: { name: "Snowboard", Icon: MdSnowboarding },
   skiing: { name: "Ski", Icon: MdDownhillSkiing },

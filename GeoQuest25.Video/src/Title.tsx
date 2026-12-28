@@ -6,9 +6,12 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { sportLabels } from "./sports";
 import { colors } from "./theme";
+import type { Timeline } from "./timeline";
+import { sportsByActivities } from "./timeline";
 
-export const Title = () => {
+export const Title = ({ timeline }: { readonly timeline: Timeline }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
@@ -66,6 +69,25 @@ export const Title = () => {
         }}
       >
         (und Liechtenstein)
+      </Interactive.Div>
+      <Interactive.Div
+        name="Sportarten"
+        style={{
+          position: "absolute",
+          bottom: 170,
+          display: "flex",
+          gap: 110,
+          color: colors.gold,
+          opacity: interpolate(frame, [1 * fps, 1.6 * fps], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+        }}
+      >
+        {sportsByActivities(timeline).map((sport) => {
+          const { Icon } = sportLabels[sport];
+          return <Icon key={sport} size={150} />;
+        })}
       </Interactive.Div>
     </AbsoluteFill>
   );

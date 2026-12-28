@@ -2,13 +2,16 @@ import { interpolate, interpolateColors } from "remotion";
 import type { Camera, Position } from "./camera";
 import type { Activity } from "./journey";
 import type { Scene } from "./scene";
-import { mapOrigin } from "./scene";
+import {
+  mapOrigin,
+  spotlightAfterglowSeconds,
+  visitGlowSeconds,
+} from "./scene";
 import { colors } from "./theme";
 import { chapters, progressOf, takeSnapshot } from "./timeline";
 
-const visitGlowSeconds = 0.9;
 const regionGlowSeconds = 1.4;
-const lastVisitGlowEnd = chapters.finaleStart + 1.5;
+const lastTourEnd = chapters.finaleStart + spotlightAfterglowSeconds;
 
 export const drawMap = (
   context: CanvasRenderingContext2D,
@@ -79,18 +82,14 @@ const drawUnvisitedAreas = (
 
 const drawVisitedAreas = (
   context: CanvasRenderingContext2D,
-  { areas, timeline }: Scene,
+  { areas }: Scene,
   second: number,
 ) => {
-  const lastVisit = timeline.visits.at(-1)!.second;
   for (const area of areas) {
     if (area.visitSecond > second) {
       continue;
     }
-    const glowEnd =
-      area.visitSecond === lastVisit
-        ? lastVisitGlowEnd
-        : area.visitSecond + visitGlowSeconds;
+    const glowEnd = area.glowEndSecond;
     context.fillStyle = interpolateColors(
       second,
       [glowEnd - visitGlowSeconds, glowEnd - visitGlowSeconds / 2, glowEnd],
@@ -164,7 +163,7 @@ const drawCurrentTour = (
   pixel: number,
 ) => {
   const { tour: tourIndex } = takeSnapshot(timeline, second);
-  if (tourIndex === undefined || second >= lastVisitGlowEnd) {
+  if (tourIndex === undefined || second >= lastTourEnd) {
     return;
   }
   const tour = timeline.tours[tourIndex];

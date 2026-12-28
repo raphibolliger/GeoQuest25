@@ -2,8 +2,9 @@
 
 A map of all 2'137 municipalities and shared areas of Switzerland and Liechtenstein, each one visited while doing sports: by bike, on foot, on a snowboard or on cross-country skis.
 
-- **Website:** https://raphibolliger.github.io/GeoQuest25/
-- **About the project:** https://raphibolliger.github.io/GeoQuest25/projekt
+- **Website:** https://geoquest.raphibolliger.ch
+- **About the project:** https://geoquest.raphibolliger.ch/projekt
+- **Video:** https://youtu.be/jD5_mZKKOFY
 
 ## Structure
 

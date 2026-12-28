@@ -22,10 +22,11 @@ export type Visit = {
   readonly meters: number;
 };
 
-export type Tour = {
+export type Activity = {
   readonly date: string;
   readonly sport: Sport;
-  readonly meters: number;
+  readonly recordedMeters: number;
+  readonly routeMeters: number;
   readonly climbMeters: number;
   readonly movingSeconds: number;
   readonly lines: readonly number[][];
@@ -34,15 +35,5 @@ export type Tour = {
 
 export type Journey = {
   readonly areas: readonly Area[];
-  readonly tours: readonly Tour[];
-  readonly otherRoutes: readonly number[][];
-  readonly total: {
-    readonly firstYear: number;
-    readonly activities: number;
-    readonly activitiesBySport: readonly {
-      readonly sport: Sport;
-      readonly activities: number;
-    }[];
-    readonly kilometers: number;
-  };
+  readonly activities: readonly Activity[];
 };

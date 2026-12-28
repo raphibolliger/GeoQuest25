@@ -147,7 +147,7 @@ It rounds the result to **5 decimal places (~1 m)**, which is the precision the 
 
 ## Video (`GeoQuest25.Video/`)
 
-A video of about 82 seconds (3840 × 2160, 60 fps, German texts) that marks all municipalities one after the other along the recorded routes. Built with [Remotion](https://www.remotion.dev) (free for individuals and small teams).
+A video of about 87 seconds (3840 × 2160, 60 fps, German texts) that marks all municipalities one after the other along the recorded routes. Built with [Remotion](https://www.remotion.dev) (free for individuals and small teams).
 
 Commands (run from `GeoQuest25.Video/`):
 
@@ -158,11 +158,12 @@ Commands (run from `GeoQuest25.Video/`):
 
 **Before the first preview**, create the two files in `public/`: the journey data via `video-data` (see Processing) and the relief via `npm run download-relief`. The whole `public/` folder and `out/` are gitignored: `journey.json` contains the recorded routes, so **neither the data, the rendered video nor a music file may ever be committed** to this public repo.
 
-- **Journey data** (`Processing/Video/VideoDataExporter.cs`): areas, the tours that reached at least one new municipality (in recorded order, with the meter at which each municipality was entered) and all other routes for the finale, in Swiss coordinates (LV95), so that the video needs no map projection. All numbers in the video come from this file; none are typed by hand.
+- **Journey data** (`Processing/Video/VideoDataExporter.cs`): the areas and all recorded activities in their order, in Swiss coordinates (LV95), so that the video needs no map projection. An activity that reached new municipalities (a "tour") also lists them with the meter at which each one was entered. All numbers in the video come from this file; none are typed by hand.
 - **The municipality matching uses the same WGS84 polygons as the app**, not the more precise LV95 originals. Orbe was only touched by three points right at its border and would be missing otherwise. Where polygons overlap (the app's polygons have no holes), the smaller one, the enclave, wins.
-- **Lift rides are left out** (`LiftRides.cs`): for snowboarding and skiing, every climb of more than 30 m between two turning points counts as a lift. These sections are neither drawn nor counted as distance, ascent or time. A municipality that was only crossed on a lift still counts, as in the app. The total of all activities ("around the world") is the recorded distance including lifts.
+- **Lift rides are left out** (`LiftRides.cs`): for snowboarding and skiing, every climb of more than 30 m between two turning points counts as a lift. These sections are neither drawn nor counted as ascent or time. The distance shown in the video is the recorded one and includes them (about 3 %). A municipality that was only crossed on a lift still counts, as in the app.
+- **The numbers count all activities**, not only the tours: distance, ascent, time and the sports. They must add up to the same totals in the map scene and in both final pictures, so all of them come from `takeSnapshot` in `timeline.ts`. Only the tours are drawn while the map fills up; all other routes appear in the finale.
 - **Unknown sports fail the export** on purpose (`Sports.cs`), so that a new sport gets a name and an icon (`sports.ts`) instead of being missing silently.
-- **Timing** (`timeline.ts`, pure and tested): each tour gets time according to its number of new municipalities, with a slow start and end. The chapter times are in `chapters`.
+- **Timing** (`timeline.ts`, pure and tested): each tour gets time according to its number of new municipalities, the other activities pass by quickly in between, with a slow start and end. The chapter times are in `chapters`.
 - **Drawing:** everything is a function of the frame number. The map is drawn on a canvas (`draw-map.ts`) without Mapbox, since loading tiles would make rendering slow and not repeatable.
 - **Attribution:** "© swisstopo" must stay visible in the final picture.
 

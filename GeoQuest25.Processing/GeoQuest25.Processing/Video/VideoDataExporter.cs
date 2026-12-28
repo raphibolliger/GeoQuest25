@@ -30,21 +30,7 @@ namespace GeoQuest25.Processing.Video
             var journey = new
             {
                 Areas = municipalities.Select(DescribeArea),
-                Tours = routes.Where(firstVisits.ContainsKey).Select(route => DescribeTour(route, firstVisits[route])),
-                OtherRoutes = routes
-                    .Where(route => !firstVisits.ContainsKey(route))
-                    .SelectMany(route => route.Lines)
-                    .Select(line => FlattenPositions(Simplify(line, OtherRouteToleranceMeters))),
-                Total = new
-                {
-                    FirstYear = routes[0].Start.Year,
-                    Activities = routes.Length,
-                    ActivitiesBySport = routes
-                        .CountBy(route => route.Sport)
-                        .OrderByDescending(entry => entry.Value)
-                        .Select(entry => new { Sport = entry.Key, Activities = entry.Value }),
-                    Kilometers = routes.Sum(route => route.RecordedMeters) / 1000,
-                },
+                Activities = routes.Select(route => DescribeActivity(route, firstVisits.GetValueOrDefault(route, []))),
             };
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputFilePath)!);
@@ -91,16 +77,21 @@ namespace GeoQuest25.Processing.Video
             };
         }
 
-        private static object DescribeTour(ActivityRoute route, Crossing[] newVisits) => new
+        private static object DescribeActivity(ActivityRoute route, Crossing[] newVisits)
         {
-            Date = DateOnly.FromDateTime(route.Start),
-            route.Sport,
-            Meters = Math.Round(route.Meters),
-            ClimbMeters = Math.Round(route.ClimbMeters),
-            MovingSeconds = Math.Round(route.MovingSeconds),
-            Lines = route.Lines.Select(line => FlattenPositionsWithMeters(Simplify(line, TourToleranceMeters))),
-            Visits = newVisits.Select(visit => new { visit.Area, Meters = Math.Round(visit.Meters) }),
-        };
+            var toleranceMeters = newVisits.Length > 0 ? TourToleranceMeters : OtherRouteToleranceMeters;
+            return new
+            {
+                Date = DateOnly.FromDateTime(route.Start),
+                route.Sport,
+                RecordedMeters = Math.Round(route.RecordedMeters),
+                RouteMeters = Math.Round(route.Meters),
+                ClimbMeters = Math.Round(route.ClimbMeters),
+                MovingSeconds = Math.Round(route.MovingSeconds),
+                Lines = route.Lines.Select(line => FlattenPositionsWithMeters(Simplify(line, toleranceMeters))),
+                Visits = newVisits.Select(visit => new { visit.Area, Meters = Math.Round(visit.Meters) }),
+            };
+        }
 
         private static IEnumerable<LineString> RingsOf(Geometry geometry) =>
             Enumerable.Range(0, geometry.NumGeometries)

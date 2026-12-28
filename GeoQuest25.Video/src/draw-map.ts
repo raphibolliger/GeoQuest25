@@ -1,10 +1,10 @@
 import { interpolate, interpolateColors } from "remotion";
 import type { Camera, Position } from "./camera";
-import type { Tour } from "./journey";
+import type { Activity } from "./journey";
 import type { Scene } from "./scene";
 import { mapOrigin } from "./scene";
 import { colors } from "./theme";
-import { chapters, takeSnapshot } from "./timeline";
+import { chapters, progressOf, takeSnapshot } from "./timeline";
 
 const visitGlowSeconds = 0.9;
 const regionGlowSeconds = 1.4;
@@ -163,12 +163,15 @@ const drawCurrentTour = (
   second: number,
   pixel: number,
 ) => {
-  const { currentTour, currentMeters } = takeSnapshot(timeline, second);
-  if (currentTour === undefined || second >= lastVisitGlowEnd) {
+  const { tour: tourIndex } = takeSnapshot(timeline, second);
+  if (tourIndex === undefined || second >= lastVisitGlowEnd) {
     return;
   }
-  const tour = timeline.tours[currentTour];
-  const { path, head } = partialRoute(tour, currentMeters);
+  const tour = timeline.tours[tourIndex];
+  const { path, head } = partialRoute(
+    tour,
+    tour.routeMeters * progressOf(tour, second),
+  );
   for (const [lineWidth, color] of [
     [34, "rgba(255, 214, 64, 0.12)"],
     [18, "rgba(255, 214, 64, 0.28)"],
@@ -192,7 +195,7 @@ const drawCurrentTour = (
 };
 
 const partialRoute = (
-  tour: Tour,
+  tour: Activity,
   meters: number,
 ): { path: Path2D; head: Position | undefined } => {
   const path = new Path2D();

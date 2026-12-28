@@ -8,24 +8,28 @@ import {
 } from "remotion";
 import { fadeInAndOut } from "./fade";
 import type { Journey, Sport } from "./journey";
+import { MunicipalityHistory } from "./MunicipalityHistory";
 import type { Scene } from "./scene";
 import { sportLabels } from "./sports";
 import { colors, formatNumber, readableOnMap } from "./theme";
-import { chapters, sportsByTours, takeSnapshot } from "./timeline";
+import type { Timeline } from "./timeline";
+import { chapters, sportsByActivities, takeSnapshot } from "./timeline";
 
 const equatorKilometers = 40_075;
+const countingSeconds = 1.6;
 
 export const AroundTheWorld = ({
-  journey: { total },
+  scene: { timeline },
 }: {
-  readonly journey: Journey;
+  readonly scene: Scene;
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
+  const { activityCount, kilometers } = takeSnapshot(timeline, chapters.end);
   const countedKilometers = interpolate(
     frame,
-    [0, 1.6 * fps],
-    [0, total.kilometers],
+    [0, countingSeconds * fps],
+    [0, kilometers],
     { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) },
   );
 
@@ -34,7 +38,8 @@ export const AroundTheWorld = ({
       opacity={fadeInAndOut(frame / fps, 0, durationInFrames / fps, 0.4)}
     >
       <div style={{ fontSize: 96, fontWeight: 500, color: colors.mutedText }}>
-        Alle {formatNumber(total.activities)} Aktivitäten seit {total.firstYear}
+        Alle {formatNumber(activityCount)} Aktivitäten seit{" "}
+        {timeline.activities[0].date.slice(0, 4)}
       </div>
       <div
         style={{
@@ -47,16 +52,23 @@ export const AroundTheWorld = ({
       >
         {formatNumber(countedKilometers)} km
       </div>
-      {total.kilometers > equatorKilometers && (
-        <div style={{ fontSize: 160, fontWeight: 800 }}>
+      {kilometers > equatorKilometers && (
+        <div
+          style={{
+            fontSize: 160,
+            fontWeight: 800,
+            opacity: interpolate(
+              frame,
+              [(countingSeconds - 0.4) * fps, countingSeconds * fps],
+              [0, 1],
+              { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+            ),
+          }}
+        >
           Mehr als einmal um die Welt
         </div>
       )}
-      <SportRow>
-        {total.activitiesBySport.map(({ sport, activities }) => (
-          <SportIcon key={sport} sport={sport} count={activities} />
-        ))}
-      </SportRow>
+      <SportRow timeline={timeline} iconSize={150} />
     </Overlay>
   );
 };
@@ -66,54 +78,51 @@ export const Summary = ({ scene }: { readonly scene: Scene }) => {
   const { fps } = useVideoConfig();
   const { journey, timeline } = scene;
   const result = takeSnapshot(timeline, chapters.end);
-  const days = new Set(timeline.tours.map((tour) => tour.date)).size;
+  const days = new Set(timeline.activities.map((activity) => activity.date))
+    .size;
 
   return (
     <Overlay
+      darkness={0.84}
+      paddingBottom={90}
       opacity={interpolate(frame, [0, 0.4 * fps], [0, 1], {
         extrapolateRight: "clamp",
       })}
     >
-      <div style={{ fontSize: 240, fontWeight: 800, letterSpacing: -7 }}>
+      <div style={{ fontSize: 190, fontWeight: 800, letterSpacing: -6 }}>
         Die ganze Schweiz gesehen
       </div>
-      <div style={{ fontSize: 100, fontWeight: 800, color: colors.gold }}>
+      <div style={{ fontSize: 92, fontWeight: 800, color: colors.gold }}>
         {formatNumber(result.visitedCount)} Gemeinden, inklusive Liechtenstein
       </div>
       <div
         style={{
-          fontSize: 58,
+          fontSize: 54,
           fontWeight: 500,
-          marginTop: 16,
+          marginTop: 10,
           color: colors.mutedText,
         }}
       >
         {describeAreas(journey)}
       </div>
 
-      <div style={{ display: "flex", gap: 130, marginTop: 100 }}>
-        <Figure value={result.startedTours} unit="Touren" />
+      <MunicipalityHistory timeline={timeline} />
+
+      <div style={{ display: "flex", gap: 150, marginTop: 84 }}>
+        <Figure value={result.activityCount} unit="Aktivitäten" />
         <Figure value={days} unit="Tage" />
-        <Figure value={result.meters / 1000} unit="Kilometer" />
+        <Figure value={result.kilometers} unit="Kilometer" />
         <Figure value={result.climbMeters} unit="Höhenmeter" />
-        <Figure value={result.movingSeconds / 3600} unit="Stunden" />
+        <Figure value={result.movingHours} unit="Stunden" />
       </div>
 
-      <SportRow>
-        {sportsByTours(timeline).map((sport) => (
-          <SportIcon
-            key={sport}
-            sport={sport}
-            count={result.toursBySport.get(sport)!}
-          />
-        ))}
-      </SportRow>
+      <SportRow timeline={timeline} iconSize={92} />
 
       <div
         style={{
           position: "absolute",
-          bottom: 70,
-          fontSize: 48,
+          bottom: 44,
+          fontSize: 44,
           fontWeight: 500,
           color: colors.mutedText,
         }}
@@ -124,16 +133,44 @@ export const Summary = ({ scene }: { readonly scene: Scene }) => {
   );
 };
 
-const SportRow = ({ children }: { readonly children: ReactNode }) => (
-  <div style={{ display: "flex", gap: 90, marginTop: 100 }}>{children}</div>
-);
+const SportRow = ({
+  timeline,
+  iconSize,
+}: {
+  readonly timeline: Timeline;
+  readonly iconSize: number;
+}) => {
+  const { activitiesBySport } = takeSnapshot(timeline, chapters.end);
+  return (
+    <div
+      style={{
+        display: "flex",
+        gap: iconSize * 0.6,
+        marginTop: iconSize * 0.6,
+        fontSize: Math.max(50, iconSize * 0.4),
+        lineHeight: 1.2,
+      }}
+    >
+      {sportsByActivities(timeline).map((sport) => (
+        <SportIcon
+          key={sport}
+          sport={sport}
+          count={activitiesBySport.get(sport)!}
+          size={iconSize}
+        />
+      ))}
+    </div>
+  );
+};
 
 const SportIcon = ({
   sport,
   count,
+  size,
 }: {
   readonly sport: Sport;
   readonly count: number;
+  readonly size: number;
 }) => {
   const { name, Icon } = sportLabels[sport];
   return (
@@ -142,11 +179,10 @@ const SportIcon = ({
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        fontSize: 60,
         fontWeight: 500,
       }}
     >
-      <Icon size={150} color={colors.gold} />
+      <Icon size={size} color={colors.gold} />
       {name}
       <span style={{ fontWeight: 800 }}>{formatNumber(count)}</span>
     </div>
@@ -177,10 +213,10 @@ const Figure = ({
   readonly unit: string;
 }) => (
   <div>
-    <div style={{ fontSize: 130, fontWeight: 800, lineHeight: 1 }}>
+    <div style={{ fontSize: 110, fontWeight: 800, lineHeight: 1 }}>
       {formatNumber(value)}
     </div>
-    <div style={{ fontSize: 66, fontWeight: 500, color: colors.mutedText }}>
+    <div style={{ fontSize: 58, fontWeight: 500, color: colors.mutedText }}>
       {unit}
     </div>
   </div>
@@ -188,19 +224,24 @@ const Figure = ({
 
 const Overlay = ({
   opacity,
+  darkness = 0.66,
+  paddingBottom = 0,
   children,
 }: {
   readonly opacity: number;
+  readonly darkness?: number;
+  readonly paddingBottom?: number;
   readonly children: ReactNode;
 }) => (
   <AbsoluteFill
     style={{
       justifyContent: "center",
+      paddingBottom,
       alignItems: "center",
       textAlign: "center",
       color: colors.text,
       textShadow: readableOnMap,
-      backgroundColor: "rgba(7, 11, 20, 0.66)",
+      backgroundColor: `rgba(7, 11, 20, ${darkness})`,
       opacity,
     }}
   >

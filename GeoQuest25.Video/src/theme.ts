@@ -1,6 +1,6 @@
 import { loadFont } from "@remotion/google-fonts/Inter";
 
-export const { fontFamily } = loadFont("normal", {
+export const { fontFamily, waitUntilDone: waitForFont } = loadFont("normal", {
   weights: ["500", "800"],
   subsets: ["latin", "latin-ext"],
 });

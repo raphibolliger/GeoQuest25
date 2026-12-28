@@ -1,4 +1,4 @@
-import type { Journey, Sport, Tour } from "./journey";
+import type { Activity, Journey, Sport } from "./journey";
 import { liechtensteinCode, regionNames, regionOf } from "./regions.ts";
 
 export const chapters = {
@@ -7,14 +7,15 @@ export const chapters = {
   finaleStart: 64.5,
   worldStart: 69,
   summaryStart: 74,
-  end: 82,
+  end: 87,
 };
 
 const slowdownAtBothEnds = 0.6;
 const tourWeight = 3;
+const otherActivityWeight = 0.1;
 const calloutSeconds = 1.7;
 
-export type TimedTour = Tour & {
+export type TimedActivity = Activity & {
   readonly start: number;
   readonly end: number;
 };
@@ -38,7 +39,8 @@ export type Callout = {
 };
 
 export type Timeline = {
-  readonly tours: readonly TimedTour[];
+  readonly activities: readonly TimedActivity[];
+  readonly tours: readonly TimedActivity[];
   readonly visits: readonly TimedVisit[];
   readonly regions: ReadonlyMap<string, RegionProgress>;
   readonly callouts: readonly Callout[];
@@ -46,17 +48,18 @@ export type Timeline = {
 
 export type Snapshot = {
   readonly visitedCount: number;
-  readonly startedTours: number;
-  readonly currentTour: number | undefined;
-  readonly currentMeters: number;
-  readonly meters: number;
+  readonly activityCount: number;
+  readonly date: string | undefined;
+  readonly tour: number | undefined;
+  readonly kilometers: number;
   readonly climbMeters: number;
-  readonly movingSeconds: number;
-  readonly toursBySport: ReadonlyMap<Sport, number>;
+  readonly movingHours: number;
+  readonly activitiesBySport: ReadonlyMap<Sport, number>;
 };
 
 export const buildTimeline = (journey: Journey): Timeline => {
-  const tours = scheduleTours(journey.tours);
+  const activities = scheduleActivities(journey.activities);
+  const tours = activities.filter((activity) => activity.visits.length > 0);
   const visits = tours.flatMap((tour, index) =>
     tour.visits.map((visit) => ({
       area: visit.area,
@@ -64,21 +67,32 @@ export const buildTimeline = (journey: Journey): Timeline => {
       second:
         tour.start +
         (tour.end - tour.start) *
-          (tour.meters === 0 ? 1 : visit.meters / tour.meters),
+          (tour.routeMeters === 0 ? 1 : visit.meters / tour.routeMeters),
     })),
   );
   const regions = collectRegions(journey, visits);
-  return { tours, visits, regions, callouts: findCallouts(tours, regions) };
+  return {
+    activities,
+    tours,
+    visits,
+    regions,
+    callouts: findCallouts(activities, regions),
+  };
 };
 
-const scheduleTours = (tours: readonly Tour[]): TimedTour[] => {
-  const weights = tours.map((tour) => tourWeight + tour.visits.length);
+const scheduleActivities = (
+  activities: readonly Activity[],
+): TimedActivity[] => {
+  const weights = activities.map(({ visits }) =>
+    visits.length > 0 ? tourWeight + visits.length : otherActivityWeight,
+  );
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
   let weightBefore = 0;
-  return tours.map((tour, index) => {
+  return activities.map((activity, index) => {
     const start = secondAt(weightBefore / totalWeight);
     weightBefore += weights[index];
-    return { ...tour, start, end: secondAt(weightBefore / totalWeight) };
+    const end = secondAt(Math.min(1, weightBefore / totalWeight));
+    return { ...activity, start, end };
   });
 };
 
@@ -121,12 +135,12 @@ export const completionOf = (region: RegionProgress): number | undefined =>
     : undefined;
 
 const findCallouts = (
-  tours: readonly TimedTour[],
+  activities: readonly TimedActivity[],
   regions: ReadonlyMap<string, RegionProgress>,
 ): Callout[] => {
-  const recordDay = findRecordDay(tours);
-  const longestTour = tours.reduce((longest, tour) =>
-    tour.meters > longest.meters ? tour : longest,
+  const recordDay = findRecordDay(activities);
+  const longestTour = activities.reduce((longest, activity) =>
+    activity.routeMeters > longest.routeMeters ? activity : longest,
   );
   const [firstRegion] = [...regions]
     .map(([region, progress]) => ({ region, second: completionOf(progress) }))
@@ -143,7 +157,7 @@ const findCallouts = (
     {
       start: longestTour.start,
       title: "Längste Tour",
-      text: `${Math.round(longestTour.meters / 1000)} km an einem Tag`,
+      text: `${Math.round(longestTour.routeMeters / 1000)} km an einem Tag`,
     },
     {
       start: recordDay.start,
@@ -164,14 +178,14 @@ const findCallouts = (
 };
 
 const findRecordDay = (
-  tours: readonly TimedTour[],
+  activities: readonly TimedActivity[],
 ): { start: number; visits: number } => {
   const days = new Map<string, { start: number; visits: number }>();
-  for (const tour of tours) {
-    const day = days.get(tour.date) ?? { start: tour.start, visits: 0 };
-    days.set(tour.date, {
-      start: day.start,
-      visits: day.visits + tour.visits.length,
+  for (const { date, start, visits } of activities) {
+    const day = days.get(date);
+    days.set(date, {
+      start: day?.visits ? day.start : start,
+      visits: (day?.visits ?? 0) + visits.length,
     });
   }
   return [...days.values()].reduce((record, day) =>
@@ -207,43 +221,47 @@ export const countUntil = (
   return low;
 };
 
+export const progressOf = (
+  { start, end }: TimedActivity,
+  second: number,
+): number => Math.min(1, Math.max(0, (second - start) / (end - start)));
+
 export const takeSnapshot = (timeline: Timeline, second: number): Snapshot => {
-  const { tours, visits } = timeline;
-  const started = tours.filter((tour) => tour.start <= second);
-  const toursBySport = new Map<Sport, number>();
+  const { activities, tours, visits } = timeline;
+  const started = activities.filter((activity) => activity.start <= second);
+  const activitiesBySport = new Map<Sport, number>();
   let meters = 0;
   let climbMeters = 0;
   let movingSeconds = 0;
-  let currentMeters = 0;
-  for (const tour of started) {
-    const progress = Math.min(
-      1,
-      (second - tour.start) / (tour.end - tour.start),
+  for (const activity of started) {
+    const progress = progressOf(activity, second);
+    meters += activity.recordedMeters * progress;
+    climbMeters += activity.climbMeters * progress;
+    movingSeconds += activity.movingSeconds * progress;
+    activitiesBySport.set(
+      activity.sport,
+      (activitiesBySport.get(activity.sport) ?? 0) + 1,
     );
-    currentMeters = tour.meters * progress;
-    meters += currentMeters;
-    climbMeters += tour.climbMeters * progress;
-    movingSeconds += tour.movingSeconds * progress;
-    toursBySport.set(tour.sport, (toursBySport.get(tour.sport) ?? 0) + 1);
   }
+  const startedTours = tours.filter((tour) => tour.start <= second).length;
   return {
     visitedCount: countUntil(
       visits.map((visit) => visit.second),
       second,
     ),
-    startedTours: started.length,
-    currentTour: started.length === 0 ? undefined : started.length - 1,
-    currentMeters,
-    meters,
+    activityCount: started.length,
+    date: started.at(-1)?.date,
+    tour: startedTours === 0 ? undefined : startedTours - 1,
+    kilometers: meters / 1000,
     climbMeters,
-    movingSeconds,
-    toursBySport,
+    movingHours: movingSeconds / 3600,
+    activitiesBySport,
   };
 };
 
-export const sportsByTours = (timeline: Timeline): Sport[] => {
-  const { toursBySport } = takeSnapshot(timeline, chapters.end);
-  return [...toursBySport.keys()].sort(
-    (a, b) => toursBySport.get(b)! - toursBySport.get(a)!,
+export const sportsByActivities = (timeline: Timeline): Sport[] => {
+  const { activitiesBySport } = takeSnapshot(timeline, chapters.end);
+  return [...activitiesBySport.keys()].sort(
+    (a, b) => activitiesBySport.get(b)! - activitiesBySport.get(a)!,
   );
 };

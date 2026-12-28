@@ -1,22 +1,29 @@
-import type { ReactNode } from "react";
+import { fitText } from "@remotion/layout-utils";
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { fadeInAndOut } from "./fade";
 import type { Sport } from "./journey";
 import { regionCodes } from "./regions";
 import type { Scene } from "./scene";
 import { sportLabels } from "./sports";
-import { colors, formatDate, formatNumber, readableOnMap } from "./theme";
-import type { RegionProgress, Timeline } from "./timeline";
+import {
+  colors,
+  fontFamily,
+  formatDate,
+  formatNumber,
+  readableOnMap,
+} from "./theme";
+import type { RegionProgress, Snapshot, Timeline } from "./timeline";
 import {
   chapters,
   completionOf,
   countUntil,
-  sportsByTours,
+  sportsByActivities,
   takeSnapshot,
 } from "./timeline";
 
 const readableStepSeconds = 0.15;
 const milestoneSeconds = 1;
+const areaName = { width: 860, fontSize: 84 };
 const detailsEnd = chapters.journeyEnd - 0.4;
 
 export const Dashboard = ({ scene }: { readonly scene: Scene }) => {
@@ -63,18 +70,18 @@ export const Dashboard = ({ scene }: { readonly scene: Scene }) => {
       </div>
 
       <div style={{ opacity: detailsOpacity }}>
-        <CurrentTour scene={scene} snapshot={calmSnapshot} />
+        <CurrentVisit scene={scene} snapshot={calmSnapshot} />
         <Totals snapshot={snapshot} />
         <SportList
-          toursBySport={snapshot.toursBySport}
+          activitiesBySport={snapshot.activitiesBySport}
           currentSport={
-            snapshot.currentTour === undefined
+            snapshot.tour === undefined
               ? undefined
-              : timeline.tours[snapshot.currentTour].sport
+              : timeline.tours[snapshot.tour].sport
           }
-          sports={sportsByTours(timeline)}
+          sports={sportsByActivities(timeline)}
         />
-        <RegionGrid timeline={timeline} second={second} />
+        <RegionRow timeline={timeline} second={second} />
         <Callouts timeline={timeline} second={second} />
       </div>
 
@@ -138,21 +145,26 @@ const Counter = ({
   );
 };
 
-const CurrentTour = ({
+const CurrentVisit = ({
   scene: { journey, timeline },
-  snapshot: { currentTour, visitedCount },
+  snapshot: { date, visitedCount },
 }: {
   readonly scene: Scene;
-  readonly snapshot: ReturnType<typeof takeSnapshot>;
+  readonly snapshot: Snapshot;
 }) => {
-  if (currentTour === undefined || visitedCount === 0) {
+  if (date === undefined || visitedCount === 0) {
     return null;
   }
-  const { date } = timeline.tours[currentTour];
   const latestArea = journey.areas[timeline.visits[visitedCount - 1].area].name;
+  const { fontSize } = fitText({
+    text: latestArea,
+    withinWidth: areaName.width,
+    fontFamily,
+    fontWeight: 800,
+  });
 
   return (
-    <div style={{ position: "absolute", left: 120, top: 730, width: 860 }}>
+    <div style={{ position: "absolute", left: 120, top: 730 }}>
       <div style={{ fontWeight: 800, fontSize: 130, lineHeight: 1.1 }}>
         {date.slice(0, 4)}
       </div>
@@ -162,12 +174,11 @@ const CurrentTour = ({
       <div
         style={{
           fontWeight: 800,
-          fontSize: 84,
+          fontSize: Math.min(areaName.fontSize, fontSize),
+          lineHeight: `${areaName.fontSize * 1.2}px`,
           marginTop: 24,
           color: colors.gold,
           whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
         }}
       >
         {latestArea}
@@ -176,25 +187,23 @@ const CurrentTour = ({
   );
 };
 
-const Totals = ({
-  snapshot,
-}: {
-  readonly snapshot: ReturnType<typeof takeSnapshot>;
-}) => (
+const Totals = ({ snapshot }: { readonly snapshot: Snapshot }) => (
   <div
     style={{
       position: "absolute",
-      left: 120,
-      bottom: 66,
+      right: 120,
+      top: 96,
       display: "grid",
-      gridTemplateColumns: "470px 470px",
-      rowGap: 22,
+      gridTemplateColumns: "300px 350px",
+      columnGap: 40,
+      rowGap: 26,
+      textAlign: "right",
     }}
   >
-    <Total value={formatNumber(snapshot.meters / 1000)} unit="Kilometer" />
-    <Total value={formatNumber(snapshot.climbMeters)} unit="Höhenmeter" />
-    <Total value={formatNumber(snapshot.startedTours)} unit="Touren" />
-    <Total value={formatNumber(snapshot.movingSeconds / 3600)} unit="Stunden" />
+    <Total value={snapshot.kilometers} unit="Kilometer" />
+    <Total value={snapshot.climbMeters} unit="Höhenmeter" />
+    <Total value={snapshot.activityCount} unit="Aktivitäten" />
+    <Total value={snapshot.movingHours} unit="Stunden" />
   </div>
 );
 
@@ -202,11 +211,13 @@ const Total = ({
   value,
   unit,
 }: {
-  readonly value: string;
-  readonly unit: ReactNode;
+  readonly value: number;
+  readonly unit: string;
 }) => (
   <div>
-    <div style={{ fontWeight: 800, fontSize: 86, lineHeight: 1 }}>{value}</div>
+    <div style={{ fontWeight: 800, fontSize: 80, lineHeight: 1 }}>
+      {formatNumber(value)}
+    </div>
     <div style={{ fontWeight: 500, fontSize: 52, color: colors.mutedText }}>
       {unit}
     </div>
@@ -215,50 +226,53 @@ const Total = ({
 
 const SportList = ({
   sports,
-  toursBySport,
+  activitiesBySport,
   currentSport,
 }: {
   readonly sports: readonly Sport[];
-  readonly toursBySport: ReadonlyMap<Sport, number>;
+  readonly activitiesBySport: ReadonlyMap<Sport, number>;
   readonly currentSport: Sport | undefined;
 }) => (
   <div
     style={{
       position: "absolute",
-      right: 100,
-      bottom: 80,
+      right: 120,
+      bottom: 196,
       display: "grid",
-      gridTemplateColumns: "440px 380px",
-      columnGap: 50,
+      gridTemplateColumns: "420px 400px",
+      columnGap: 48,
       rowGap: 14,
+      whiteSpace: "nowrap",
     }}
   >
     {sports.map((sport) => {
       const { name, Icon } = sportLabels[sport];
-      const tours = toursBySport.get(sport) ?? 0;
+      const activities = activitiesBySport.get(sport) ?? 0;
       return (
         <div
           key={sport}
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 18,
-            fontSize: 52,
+            gap: 16,
+            fontSize: 47,
             fontWeight: 500,
             color: sport === currentSport ? colors.gold : colors.text,
-            opacity: tours === 0 ? 0.35 : 1,
+            opacity: activities === 0 ? 0.35 : 1,
           }}
         >
-          <Icon size={58} />
+          <Icon size={54} style={{ flexShrink: 0 }} />
           {name}
-          <span style={{ marginLeft: "auto", fontWeight: 800 }}>{tours}</span>
+          <span style={{ marginLeft: "auto", fontWeight: 800 }}>
+            {activities}
+          </span>
         </div>
       );
     })}
   </div>
 );
 
-const RegionGrid = ({
+const RegionRow = ({
   timeline,
   second,
 }: {
@@ -268,10 +282,12 @@ const RegionGrid = ({
   <div
     style={{
       position: "absolute",
-      right: 100,
-      top: 100,
+      left: 120,
+      right: 120,
+      bottom: 62,
       display: "grid",
-      gridTemplateColumns: "repeat(4, 122px)",
+      gridAutoFlow: "column",
+      gridAutoColumns: "1fr",
       gap: 14,
     }}
   >

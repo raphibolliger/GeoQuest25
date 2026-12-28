@@ -56,7 +56,7 @@ export const GeoQuestVideo = () => {
         from={chapters.worldStart * fps}
         durationInFrames={(chapters.summaryStart - chapters.worldStart) * fps}
       >
-        <AroundTheWorld journey={scene.journey} />
+        <AroundTheWorld scene={scene} />
       </Sequence>
       <Sequence
         name="Schlussbild"

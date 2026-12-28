@@ -9,8 +9,8 @@ export type Camera = {
 };
 
 const overview: Camera = {
-  center: { east: 2_625_500, north: 1_185_600 },
-  metersPerPixel: 112,
+  center: { east: 2_635_700, north: 1_179_300 },
+  metersPerPixel: 117,
 };
 const closeUpMetersPerPixel = 34;
 const zoomSeconds = [

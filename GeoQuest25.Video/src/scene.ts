@@ -1,6 +1,7 @@
 import type { Position } from "./camera";
 import type { Journey } from "./journey";
 import { regionOf } from "./regions";
+import { waitForFont } from "./theme";
 import type { Timeline } from "./timeline";
 import { buildTimeline, completionOf } from "./timeline";
 
@@ -38,6 +39,7 @@ export const loadScene = async (
   const [journey, reliefImage] = await Promise.all([
     fetch(journeyUrl).then((response) => response.json() as Promise<Journey>),
     loadImage(reliefUrl),
+    waitForFont(),
   ]);
   const timeline = buildTimeline(journey);
   const visitSeconds = new Map(
@@ -61,8 +63,10 @@ export const loadScene = async (
     timeline,
     areas,
     countryPath,
-    tourPaths: journey.tours.map((tour) => routePath(tour.lines, 3)),
-    otherRoutePaths: journey.otherRoutes.map((line) => routePath([line], 2)),
+    tourPaths: timeline.tours.map((tour) => routePath(tour.lines)),
+    otherRoutePaths: timeline.activities
+      .filter((activity) => activity.visits.length === 0)
+      .map((activity) => routePath(activity.lines)),
     lastVisit: centerOf(lastArea.rings[0]),
     relief: cutOutRelief(reliefImage, countryPath),
     reliefBounds,
@@ -105,9 +109,9 @@ const polygonPath = (rings: readonly number[][]): Path2D => {
   return path;
 };
 
-const routePath = (lines: readonly number[][], stride: number): Path2D => {
+const routePath = (lines: readonly number[][]): Path2D => {
   const path = new Path2D();
-  lines.forEach((line) => addLine(path, line, stride));
+  lines.forEach((line) => addLine(path, line, 3));
   return path;
 };
 

@@ -24,23 +24,28 @@ namespace GeoQuest25.Processing.Video
 
             var journey = new
             {
-                Areas = municipalities.Select(DescribeArea),
+                Areas = municipalities.Select(municipality => DescribeArea(municipality, AreaToleranceMeters)),
                 Activities = routes.Select(route => DescribeActivity(route, history.FirstVisitsOn(route))),
             };
 
+            Write(journey, outputFilePath);
+        }
+
+        internal static void Write(object journey, string outputFilePath)
+        {
             Directory.CreateDirectory(Path.GetDirectoryName(outputFilePath)!);
             using var file = File.Create(outputFilePath);
             JsonSerializer.Serialize(file, journey, JsonOptions);
         }
 
-        private static object DescribeArea(Municipality municipality) => new
+        internal static object DescribeArea(Municipality municipality, double toleranceMeters) => new
         {
             municipality.Name,
             municipality.Country,
             municipality.Canton,
             municipality.IsMunicipality,
             Rings = RingsOf(municipality.SwissGeometry)
-                .Select(ring => FlattenPositions(Simplify(ring.Coordinates, AreaToleranceMeters)))
+                .Select(ring => FlattenPositions(Simplify(ring.Coordinates, toleranceMeters)))
                 .Where(ring => ring.Length >= 6),
         };
 
@@ -54,10 +59,13 @@ namespace GeoQuest25.Processing.Video
                 Meters = Math.Round(route.Meters),
                 ClimbMeters = Math.Round(route.ClimbMeters),
                 MovingSeconds = Math.Round(route.MovingSeconds),
-                Lines = route.Lines.Select(line => FlattenPositionsWithMeters(Simplify(line, toleranceMeters))),
+                Lines = DescribeLines(route, toleranceMeters),
                 Visits = newVisits.Select(visit => new { visit.Area, Meters = Math.Round(visit.Meters) }),
             };
         }
+
+        internal static IEnumerable<int[]> DescribeLines(ActivityRoute route, double toleranceMeters) =>
+            route.Lines.Select(line => FlattenPositionsWithMeters(Simplify(line, toleranceMeters)));
 
         private static IEnumerable<LineString> RingsOf(Geometry geometry) =>
             Enumerable.Range(0, geometry.NumGeometries)

@@ -154,9 +154,9 @@ const findSpotlights = (
   ];
 };
 
-const collectRegions = (
-  journey: Journey,
-  visits: readonly TimedVisit[],
+export const collectRegions = (
+  journey: Pick<Journey, "areas">,
+  visits: readonly Pick<TimedVisit, "area" | "second">[],
 ): Map<string, RegionProgress> => {
   const totals = new Map<string, number>();
   for (const area of journey.areas) {

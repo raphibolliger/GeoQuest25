@@ -67,6 +67,14 @@ var routes = ActivityRoute.BuildAll(doneGpxFiles, areaFinder);
 var history = new VisitHistory(municipalities, routes);
 Console.WriteLine($"Matching done ({stopwatch.Elapsed.TotalSeconds:F1}s)");
 
+if (args is ["long-video-data"])
+{
+    var longVideoDataPath = Path.Combine(repositoryRoot, "GeoQuest25.Video/public/long-journey.json");
+    LongVideoDataExporter.Export(municipalities, routes, history, longVideoDataPath);
+    Console.WriteLine($"Data of the long video written to {longVideoDataPath} ({stopwatch.Elapsed.TotalSeconds:F1}s)");
+    return;
+}
+
 if (args is ["video-data"])
 {
     var videoDataPath = Path.Combine(repositoryRoot, "GeoQuest25.Video/public/journey.json");

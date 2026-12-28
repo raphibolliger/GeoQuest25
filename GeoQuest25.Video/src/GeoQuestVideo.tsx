@@ -18,7 +18,14 @@ import { colors, fontFamily } from "./theme";
 import { chapters } from "./timeline";
 import { Title } from "./Title";
 
-export const GeoQuestVideo = () => {
+export const GeoQuestVideo = () => (
+  <>
+    <Soundtrack />
+    <GeoQuestPictures />
+  </>
+);
+
+export const GeoQuestPictures = () => {
   const { fps } = useVideoConfig();
   const scene = useScene();
   if (!scene) {
@@ -33,7 +40,6 @@ export const GeoQuestVideo = () => {
         fontVariantNumeric: "tabular-nums",
       }}
     >
-      <Soundtrack />
       <Sequence name="Karte">
         <SwissMap scene={scene} />
       </Sequence>

@@ -193,8 +193,8 @@ const drawCurrentTour = (
   }
 };
 
-const partialRoute = (
-  tour: Activity,
+export const partialRoute = (
+  tour: Pick<Activity, "lines">,
   meters: number,
 ): { path: Path2D; head: Position | undefined } => {
   const path = new Path2D();

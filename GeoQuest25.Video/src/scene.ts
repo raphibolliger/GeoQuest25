@@ -7,7 +7,14 @@ import { buildTimeline, completionOf } from "./timeline";
 
 export const mapOrigin: Position = { east: 2_600_000, north: 1_200_000 };
 
-const reliefBounds = {
+export type Bounds = {
+  readonly west: number;
+  readonly south: number;
+  readonly east: number;
+  readonly north: number;
+};
+
+export const reliefBounds: Bounds = {
   west: 2_410_000,
   south: 1_065_000,
   east: 2_842_000,
@@ -34,7 +41,7 @@ export type Scene = {
   readonly otherRoutePaths: readonly Path2D[];
   readonly closeUps: readonly CloseUp[];
   readonly relief: HTMLCanvasElement;
-  readonly reliefBounds: typeof reliefBounds;
+  readonly reliefBounds: Bounds;
 };
 
 export const loadScene = async (
@@ -83,21 +90,22 @@ export const loadScene = async (
       end,
       camera: closeUpOf(journey.areas[area].rings[0]),
     })),
-    relief: cutOutRelief(reliefImage, countryPath),
+    relief: cutOutRelief(reliefImage, countryPath, reliefBounds),
     reliefBounds,
   };
 };
 
-const loadImage = async (url: string): Promise<HTMLImageElement> => {
+export const loadImage = async (url: string): Promise<HTMLImageElement> => {
   const image = new Image();
   image.src = url;
   await image.decode();
   return image;
 };
 
-const cutOutRelief = (
+export const cutOutRelief = (
   image: HTMLImageElement,
   countryPath: Path2D,
+  { west, south, east, north }: Bounds,
 ): HTMLCanvasElement => {
   const canvas = document.createElement("canvas");
   canvas.width = image.naturalWidth;
@@ -106,7 +114,6 @@ const cutOutRelief = (
   context.filter = "brightness(0.6) contrast(1.7)";
   context.drawImage(image, 0, 0);
 
-  const { west, south, east, north } = reliefBounds;
   context.filter = "none";
   context.globalCompositeOperation = "destination-in";
   context.scale(canvas.width / (east - west), -canvas.height / (north - south));
@@ -115,7 +122,7 @@ const cutOutRelief = (
   return canvas;
 };
 
-const polygonPath = (rings: readonly number[][]): Path2D => {
+export const polygonPath = (rings: readonly number[][]): Path2D => {
   const path = new Path2D();
   for (const ring of rings) {
     addLine(path, ring, 2);
@@ -124,7 +131,7 @@ const polygonPath = (rings: readonly number[][]): Path2D => {
   return path;
 };
 
-const routePath = (lines: readonly number[][]): Path2D => {
+export const routePath = (lines: readonly number[][]): Path2D => {
   const path = new Path2D();
   lines.forEach((line) => addLine(path, line, 3));
   return path;

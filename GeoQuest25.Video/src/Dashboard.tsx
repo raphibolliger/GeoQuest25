@@ -272,11 +272,11 @@ const SportList = ({
   </div>
 );
 
-const RegionRow = ({
+export const RegionRow = ({
   timeline,
   second,
 }: {
-  readonly timeline: Timeline;
+  readonly timeline: Pick<Timeline, "regions">;
   readonly second: number;
 }) => (
   <div

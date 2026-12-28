@@ -30,7 +30,7 @@
     "dev": "remotion studio",
     "render": "remotion render GeoQuest25",
     "lint": "eslint src && tsc",
-    "test": "node --test src/*.test.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
     "download-relief": "node scripts/download-relief.mjs"
   },
   "allowScripts": {

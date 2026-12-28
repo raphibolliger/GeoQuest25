@@ -58,7 +58,7 @@ export const englishProjectTexts: ProjectTexts = {
       {
         question: 'Why can I not see the routes in more detail?',
         answer:
-          'The exact GPS data stays private. That is why "All routes" in the menu puts a rough picture of all tours on the map. One pixel covers about 100 meters, and the picture is hidden up close.',
+          'The exact GPS data stays private. That is why the map shows only a rough picture of all tours: one pixel covers about 100 meters, and the picture is hidden up close. You can switch it off in the menu under "All routes".',
       },
       {
         question: 'Where do the borders and the terrain come from?',

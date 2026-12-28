@@ -58,7 +58,7 @@ export const germanProjectTexts: ProjectTexts = {
       {
         question: 'Warum sehe ich die Routen nicht genauer?',
         answer:
-          'Die genauen GPS-Daten bleiben privat. «Alle Routen» im Menü legt deshalb ein grobes Bild aller Touren über die Karte. Ein Bildpunkt entspricht rund 100 Metern, und aus der Nähe wird das Bild ausgeblendet.',
+          'Die genauen GPS-Daten bleiben privat. Auf der Karte liegt deshalb nur ein grobes Bild aller Touren: Ein Bildpunkt entspricht rund 100 Metern, und aus der Nähe wird das Bild ausgeblendet. Im Menü kannst du es unter «Alle Routen» ausschalten.',
       },
       {
         question: 'Woher kommen die Gemeindegrenzen und das Gelände?',

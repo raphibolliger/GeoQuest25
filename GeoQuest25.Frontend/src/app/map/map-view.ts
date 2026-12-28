@@ -9,7 +9,7 @@ const transparentShortcut = 'h';
 export class MapView {
   readonly mapStyle = signal<MapStyleName>('streets');
   readonly overlays: Readonly<Record<OverlayName, WritableSignal<boolean>>> = {
-    routes: signal(false),
+    routes: signal(true),
     transparent: signal(false),
     terrain: signal(false),
     planned: signal(false),

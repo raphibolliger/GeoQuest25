@@ -6,6 +6,11 @@ describe('MapView', () => {
 
   beforeEach(() => (view = TestBed.inject(MapView)));
 
+  it('starts with the routes for visitors as the only overlay', () => {
+    const shown = Object.entries(view.overlays).filter(([, isShown]) => isShown());
+    expect(shown.map(([name]) => name)).toEqual(['routes']);
+  });
+
   it.each([
     ['1', 'plain'],
     ['2', 'streets'],

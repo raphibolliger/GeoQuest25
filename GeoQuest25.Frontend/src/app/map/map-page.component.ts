@@ -129,7 +129,7 @@ export class MapPageComponent {
   readonly #hintSeen = signal(localStorage.getItem(hintSeenKey) !== null);
   readonly #hint = computed(() => (this.#municipalitiesDrawn() && !this.#hintSeen() ? this.texts().hint(this.language.formatNumber(statistics.areas)) : undefined));
 
-  readonly #showsRoutesPictures = computed(() => this.view.overlays.routes() && this.#routesAccess.offersPictures());
+  readonly #showsRoutesPictures = computed(() => this.#municipalitiesDrawn() && this.view.overlays.routes() && this.#routesAccess.offersPictures());
   readonly #routesNote = computed(() =>
     this.#showsRoutesPictures() && this.#zoom() >= routesHiddenFromZoom && !this.selectedMunicipality() ? this.texts().routesHidden : undefined,
   );

@@ -111,7 +111,7 @@ Authorized devices get the menu entry "Daten aktualisieren" that starts "Process
 
 Visitors without the routes secret cannot load the tracks. They get pictures of them instead, drawn anew for every deployment into `src/assets/` and never committed:
 
-- `routes-overview.webp` and `routes-detail.webp`: transparent, only the routes. The menu entry "Alle Routen" lays them over the map (`routes-pictures.ts`), the overview up to zoom 8, then the detail, which fades out between zoom 10.5 and 11. Closer than that, a note asks to zoom out.
+- `routes-overview.webp` and `routes-detail.webp`: transparent, only the routes. They lie over the map from the start (`routes-pictures.ts`) and can be switched off with the menu entry "Alle Routen": the overview up to zoom 8, then the detail, which fades out between zoom 10.5 and 11. Closer than that, a note asks to zoom out.
 - `routes-map.jpg`: 1920 × 1080 with the map below it, for link previews only (Open Graph tags of `write-pages.mjs`).
 
 **The inaccuracy has to be in the file.** A zoom limit alone protects nothing, since everybody can download the file. The rules for the two overlays:
@@ -130,6 +130,7 @@ How they are made and shown:
 - **Software rendering:** the runner has no GPU, and Chrome's automatic fallback to software WebGL is deprecated, hence the explicit SwiftShader flags. The device scale factor stays 1, otherwise the pictures get more exact than intended.
 - **Attribution:** the Mapbox logo and the attribution line must stay visible in `routes-map.jpg`.
 - **Display:** only devices without an accepted secret get the entry (`RoutesAccess.offersPictures`); authorized devices see the exact routes instead. The app checks the content type first, because dev servers answer unknown paths with `index.html`. The URL carries the GUID of the tracks prefix (`?v=<guid>`), since GitHub Pages lets browsers cache files for 10 minutes.
+- **Loaded last:** the pictures are added once the municipalities are drawn. The loading indicator waits for everything on the map, so they would otherwise prolong it, and they compete with the municipalities for a slow connection.
 - **Style switches:** `mgl-image-source` of ngx-mapbox-gl does not come back after `setStyle`, unlike its other sources. That is why `applyRoutesPictures` adds the pictures itself after every `style.load`.
 
 ### Home screen app (standalone, iOS)

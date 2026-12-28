@@ -30,7 +30,6 @@ export const germanProjectTexts: ProjectTexts = {
   figuresNote: 'Alle Angaben ohne Liftfahrten. Mitgezählt sind auch unzählige Trainingsrunden rund um mein Zuhause, denn längst nicht jede Tour führte in eine neue Gemeinde.',
   video: {
     title: 'Das Video',
-    comingSoon: 'Das Video folgt in Kürze',
     play: 'Video abspielen',
   },
   photos: { title: 'Fotos von unterwegs', pause: 'Fotos anhalten', play: 'Fotos abspielen' },

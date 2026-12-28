@@ -30,7 +30,6 @@ export const englishProjectTexts: ProjectTexts = {
   figuresNote: 'All figures exclude lift rides. They include countless training rounds near my home, as by no means every tour led to a new municipality.',
   video: {
     title: 'The video',
-    comingSoon: 'The video is coming soon',
     play: 'Play video',
   },
   photos: { title: 'Photos from the tours', pause: 'Pause photos', play: 'Play photos' },

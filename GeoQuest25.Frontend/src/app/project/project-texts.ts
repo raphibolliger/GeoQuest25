@@ -14,7 +14,7 @@ export interface ProjectTexts {
   idea: { title: string; lead: string; paragraphs: string[] };
   figures: { municipalities: string; activities: string; days: string; kilometers: string; climbMeters: string; hours: string };
   figuresNote: string;
-  video: { title: string; comingSoon: string; play: string };
+  video: { title: string; play: string };
   photos: { title: string; pause: string; play: string };
   sportsTitle: string;
   questions: { title: string; entries: Question[] };

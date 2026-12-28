@@ -10,7 +10,7 @@ Three independent sub-projects, no shared tooling at the root:
 - **`GeoQuest25.Processing/`** — .NET 9 console app that ingests Swiss-boundary shape files plus the author's personal GPX activity exports and emits the GeoJSON assets consumed by the frontend.
 - **`GeoQuest25.Video/`** — Remotion project for the video of the map filling up, see "Video". Runs only locally and is not part of the deployment.
 
-Deployment runs via `.github/workflows/run-processing.yml` ("Process and Deploy", on push to `main` or manual dispatch, live at https://raphibolliger.github.io/GeoQuest25/, planned address https://geoquest.raphibolliger.ch): the workflow runs the Processing pipeline on the runner, builds the frontend with the freshly generated assets and deploys to GitHub Pages. **The generated GeoJSON assets and `src/app/map-data.ts` are never committed** — they are gitignored and only exist locally (after a local pipeline run) or inside a workflow run.
+Deployment runs via `.github/workflows/run-processing.yml` ("Process and Deploy", on push to `main` or manual dispatch, live at https://geoquest.raphibolliger.ch, the old address https://raphibolliger.github.io/GeoQuest25/ redirects there): the workflow runs the Processing pipeline on the runner, builds the frontend with the freshly generated assets and deploys to GitHub Pages. **The generated GeoJSON assets and `src/app/map-data.ts` are never committed** — they are gitignored and only exist locally (after a local pipeline run) or inside a workflow run.
 
 ## Frontend (`GeoQuest25.Frontend/`)
 
@@ -54,9 +54,9 @@ Stack & conventions:
 
 ### Project page
 
-`/projekt`: first the author's story behind the project (`idea`), then the video without any text around it, the photos, figures, sports, questions and answers, sources. The video is embedded from YouTube (`youtube-nocookie.com`) and connects there only after a click. **As long as `youTubeId` in `project-page.component.ts` is `undefined`, a preview picture says that the video follows.** `public/video-preview.jpg` is the title frame of the video and shows no routes.
+`/projekt`: first the author's story behind the project (`idea`), then the video without any text around it, the photos, figures, sports, questions and answers, sources. The video is embedded from YouTube (`youtube-nocookie.com`) and connects there only after a click. Its id is `youTubeId` in `project-page.component.ts`; a new version of the video on YouTube gets a new id. `public/video-preview.jpg` is the title frame of the video and shows no routes.
 
-The photos (`photo-show.component.ts`) change on their own every 5 seconds, without captions. The next one is loaded in advance, and the change waits for it. With reduced motion the show starts paused. Rules for the files in `public/photos/`:
+The photos (`photo-show.component.ts`) change on their own every 5 seconds, without captions, in an order that is mixed anew on every visit (`photo-order.ts`): two photos with neighbouring numbers never follow each other, since they usually show the same tour. The next one is loaded in advance, and the change waits for it. With reduced motion the show starts paused. Rules for the files in `public/photos/`:
 
 - WebP, 1600 × 1200 (portrait 900 × 1200), numbered from `01.webp` in the order they were taken. After adding or removing one, adapt `photoCount`.
 - **No metadata** (place, time, camera) and no readable number plates, because the repository is public. Never commit an original.

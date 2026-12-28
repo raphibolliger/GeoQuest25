@@ -39,27 +39,28 @@ describe('PhotoShowComponent', () => {
       return photo;
     });
     expect(new Set(shown).size).toBe(photoCount);
-    expect(shown[0]).toBe('photos/01.webp');
-    expect(shown.at(-1)).toBe('photos/01.webp');
+    expect(shown.at(-1)).toBe(shown[0]);
   });
 
   it('waits until the next photo is loaded', () => {
+    const firstPhoto = shownPhoto();
     waitForNextPhoto();
-    expect(shownPhoto()).toBe('photos/01.webp');
+    expect(shownPhoto()).toBe(firstPhoto);
     showNextPhoto();
-    expect(shownPhoto()).toBe('photos/02.webp');
+    expect(shownPhoto()).not.toBe(firstPhoto);
   });
 
   it('can be paused', () => {
+    const firstPhoto = shownPhoto();
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
     button.click();
     fixture.detectChanges();
     expect(button.getAttribute('aria-label')).toBe('Fotos abspielen');
     showNextPhoto();
-    expect(shownPhoto()).toBe('photos/01.webp');
+    expect(shownPhoto()).toBe(firstPhoto);
     button.click();
     fixture.detectChanges();
     waitForNextPhoto();
-    expect(shownPhoto()).toBe('photos/02.webp');
+    expect(shownPhoto()).not.toBe(firstPhoto);
   });
 });

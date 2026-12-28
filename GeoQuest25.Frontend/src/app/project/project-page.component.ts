@@ -11,7 +11,7 @@ import { germanProjectTexts } from './project-texts.de';
 import { englishProjectTexts } from './project-texts.en';
 import { VideoComponent } from './video.component';
 
-const youTubeId = 'jD5_mZKKOFY';
+const youTubeId = '1nGZNSpztno';
 
 const projectTexts: Record<Language, ProjectTexts> = { de: germanProjectTexts, en: englishProjectTexts };
 

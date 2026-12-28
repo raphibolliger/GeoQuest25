@@ -4,7 +4,7 @@ A map of all 2'137 municipalities and shared areas of Switzerland and Liechtenst
 
 - **Website:** https://geoquest.raphibolliger.ch
 - **About the project:** https://geoquest.raphibolliger.ch/projekt
-- **Video:** https://youtu.be/jD5_mZKKOFY
+- **Video:** https://youtu.be/1nGZNSpztno
 
 ## Structure
 

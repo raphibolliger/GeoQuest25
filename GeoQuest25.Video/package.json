@@ -31,8 +31,7 @@
     "render": "remotion render GeoQuest25",
     "lint": "eslint src && tsc",
     "test": "node --test src/*.test.ts",
-    "download-relief": "node scripts/download-relief.mjs",
-    "download-music": "node scripts/download-music.mjs"
+    "download-relief": "node scripts/download-relief.mjs"
   },
   "allowScripts": {
     "esbuild": false

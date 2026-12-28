@@ -203,10 +203,9 @@ Commands (run from `GeoQuest25.Video/`):
 - `npm run dev` — Remotion Studio with preview and render button.
 - `npm run render` — renders the video into `out/`.
 - `npm run download-relief` — fetches the relief image from swisstopo.
-- `npm run download-music` — fetches the music from Wikimedia Commons and checks its SHA-1.
 - `npm run lint` / `npm test` — ESLint and type check / tests of the timing.
 
-**Before the first preview**, create the three files in `public/`: the journey data via `video-data` (see Processing), the relief via `npm run download-relief` and the music via `npm run download-music`. The whole `public/` folder and `out/` are gitignored: `journey.json` contains the recorded routes, so **neither the data, the rendered video nor a music file may ever be committed** to this public repo.
+**Before the first preview**, create the three files in `public/`: the journey data via `video-data` (see Processing), the relief via `npm run download-relief` and the music as `music.wav`, copied there by hand (only the author has the file). The whole `public/` folder and `out/` are gitignored: `journey.json` contains the recorded routes, so **neither the data, the rendered video nor a music file may ever be committed** to this public repo.
 
 - **Journey data** (`Processing/Video/VideoDataExporter.cs`): the areas and all recorded activities in their order, in Swiss coordinates (LV95), so that the video needs no map projection. An activity that reached new municipalities (a "tour") also lists them with the meter at which each one was entered. All numbers in the video come from this file; none are typed by hand.
 - **The municipality matching uses the same WGS84 polygons as the app**, not the more precise LV95 originals. Orbe was only touched by three points right at its border and would be missing otherwise. Where polygons overlap (the app's polygons have no holes), the smaller one, the enclave, wins.
@@ -219,8 +218,8 @@ Commands (run from `GeoQuest25.Video/`):
 - **First and last municipality** (`MunicipalitySpotlight.tsx`): both get a close-up with name and date. The spotlights come from `timeline.ts`; the camera, the golden area and the flags in the final picture follow from them. The first one is shown before the journey starts, so its visit is moved there.
 - **Final picture** (`YearsOverview.tsx`): a timeline with the new municipalities of every year and the highlights that the video shows on the way, as flags at their exact date. A flag moves up a level when it would cover an earlier one.
 - **The Studio must not edit the code:** interactive editing is switched off in `remotion.config.ts`. Otherwise an arrow key moves the selected layer instead of the playhead and writes that into the source.
-- **Music** (`Soundtrack.tsx`): the last part of ["Pathfinder"](https://commons.wikimedia.org/wiki/File:Scott_Buckley_-_Pathfinder.oga) by Scott Buckley (CC BY 4.0), uncut up to its real ending. It is aligned from the end, so that it always stops together with the video. With the current chapter times, its accents fall on the first completed canton (about 23 s) and the last municipality (about 65.5 s); check that again after changing them.
-- **Attribution:** "© swisstopo" and the music credit must stay visible in the final picture. CC BY also requires the credit wherever the video is published.
+- **Music** (`Soundtrack.tsx`): composed for this video and exactly as long (90.5 s). It plays uncut from the first frame and calms down at 77.5 s, when the final picture appears. It is written for the current chapter times, so changing them needs new music.
+- **Attribution:** "© swisstopo" must stay visible in the final picture.
 
 ## Cross-cutting notes
 

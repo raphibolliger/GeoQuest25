@@ -9,14 +9,22 @@ const date = (value: string) => formatDate(value, locale);
 export const germanProjectTexts: ProjectTexts = {
   backToMap: 'Zur Karte',
   idea: {
-    title: 'Projektidee',
-    lead: 'Nach 25 Jahren Handball und einem Kreuzbandriss während der Corona-Zeit entschied ich mich, nicht weiterzuspielen.',
-    paragraphs: [
-      'Plötzlich hatte ich viel Zeit und suchte nach Alternativen. Die Umgebung zu Hause kannte ich von vielen Bike- und Joggingrunden schon fast auswendig. So entstand die Idee, immer wieder neue Routen und Orte zu suchen. 2024 ging es los: Ich umrundete jeden grösseren Schweizer See einmal komplett.',
-      '2025 kam dann die Idee, jede Gemeinde der Schweiz und Liechtensteins einmal zu besuchen. So konnte ich das Sportliche auch gleich mit Software verbinden. Als Grundlage dienten meine Aufzeichnungen, die bis 2017 zurückreichen. Erst seit damals zeichnet meine Sportuhr auch die Routen auf.',
-      `Mein Ziel war, bis Ende 2025 alle Gemeinden abzuschliessen. Diese Herausforderung war dann doch etwas gross, und etliche blieben übrig. Am ${date(statistics.latestVisit.date)} konnte ich mit ${statistics.latestVisit.name} schliesslich die letzte besuchen. Für die Gemeindegrenzen gilt weiterhin der Stand von Anfang 2025.`,
-      'Nicht jede Gemeinde habe ich im Zentrum besucht. Manche habe ich nur kurz gestreift. Und auf mancher Bergfahrt ins hinterste Tal bin ich schon 100 Meter nach der Gemeindegrenze wieder umgekehrt.',
-      'Auch bin ich nicht immer zu Hause gestartet. Oft reiste ich mit dem Zug oder dem Auto in eine Region und absolvierte dort gleich mehrere Touren.',
+    title: 'Wie alles begann',
+    lead: 'Nach 25 Jahren Handball und einem Kreuzbandriss während der Corona-Zeit entschied ich mich, die Handballschuhe an den Nagel zu hängen. Und plötzlich hatte ich ziemlich viel Freizeit.',
+    journey: [
+      'Auf der Suche nach einer sportlichen Alternative war ich vermehrt mit dem Bike oder joggend unterwegs. Die Gegend rund um mein Zuhause kannte ich allerdings schon bald auswendig. Also musste etwas Abwechslung her.',
+      '2024 nahm ich mir deshalb vor, jeden grösseren See der Schweiz einmal komplett zu umrunden. Als das geschafft war, stellte sich die Frage, was ich als Nächstes machen könnte.',
+      'Wie wäre es eigentlich, jede einzelne Gemeinde der Schweiz und Liechtensteins einmal zu besuchen?',
+      'Damit liessen sich auch gleich zwei meiner Interessen verbinden – Sport und Softwareentwicklung. Da meine Sportuhr seit 2017 auch die zurückgelegten Routen aufzeichnet, konnte ich bereits auf einige Jahre an Aktivitäten zurückgreifen und herausfinden, wo ich überall schon gewesen war.',
+      'Ursprünglich wollte ich bis Ende 2025 alle Gemeinden besucht haben. Dass ich mich da etwas verschätzt hatte, zeigte sich spätestens Ende Jahr, als auf der Karte noch etliche Gemeinden fehlten.',
+      'Ganz so streng nahm ich es mit dem Besuchen übrigens nicht. Ins Dorfzentrum musste ich dafür nicht unbedingt. Manchmal streifte ich eine Gemeinde auch nur kurz. Und so kam es durchaus vor, dass ich mit dem Velo bis ins hinterste Tal hochfuhr, um 100 Meter nach der Gemeindegrenze wieder umzudrehen.',
+      'Natürlich startete ich auch nicht jede Tour vor meiner Haustür. Oft reiste ich mit dem Zug oder dem Auto in eine Region und unternahm dort gleich mehrere Touren.',
+    ],
+    lastMunicipality: `Am ${date(statistics.latestVisit.date)} war es dann so weit. Mit ${statistics.latestVisit.name} im Wallis besuchte ich die letzte der ${number(statistics.areas)} Gemeinden der Schweiz und Liechtensteins.`,
+    outlook: [
+      'In den letzten Jahren durfte ich die ganze Schweiz kennenlernen und habe dabei erstaunlich wenige Orte entdeckt, an denen es mir nicht gefallen hat.',
+      'Ganz fertig bin ich mit der Schweiz aber noch nicht. Die eine oder andere Gemeinde, die ich bisher nur kurz gestreift habe, möchte ich noch etwas genauer erkunden und so nach und nach die letzten Lücken auf der Karte schliessen. Diesmal allerdings ohne festes Ziel und vor allem ohne Zeitdruck.',
+      'Und was kommt als Nächstes? Das weiss ich selber noch nicht.',
     ],
   },
   figures: {

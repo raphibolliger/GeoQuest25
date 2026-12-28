@@ -9,14 +9,22 @@ const date = (value: string) => formatDate(value, locale);
 export const englishProjectTexts: ProjectTexts = {
   backToMap: 'Back to the map',
   idea: {
-    title: 'Project idea',
-    lead: 'After 25 years of handball and a torn cruciate ligament during the Covid period, I decided to stop playing.',
-    paragraphs: [
-      'Suddenly I had a lot of time and was looking for alternatives. After many bike rides and runs, I knew the area around home almost by heart. That led to the idea of always looking for new routes and places. It started in 2024, when I went all the way around every larger Swiss lake once.',
-      'In 2025 came the idea of visiting every municipality of Switzerland and Liechtenstein once. It also let me combine sports with software. The basis was my recordings, which go back to 2017. Only since then has my sports watch recorded the routes as well.',
-      `My goal was to complete all municipalities by the end of 2025. That challenge turned out to be a bit too big, and quite a few were left over. On ${date(statistics.latestVisit.date)} I finally visited the last one, ${statistics.latestVisit.name}. The municipal borders are still those from the beginning of 2025.`,
-      'I did not visit every municipality in its center. Some I only touched briefly. And on some climbs to the far end of a mountain valley, I turned around just 100 meters after the municipal border.',
-      'I did not always start from home either. I often traveled to a region by train or car and did several tours there.',
+    title: 'How it all began',
+    lead: 'After 25 years of handball and a torn cruciate ligament during the Covid period, I decided to hang up my handball shoes. And suddenly I had quite a lot of free time.',
+    journey: [
+      'Looking for another sport, I went out on my bike or for a run more and more often. Before long, though, I knew the area around my home by heart. So I needed a change of scenery.',
+      'That is why I set out in 2024 to go all the way around every larger lake in Switzerland once. When that was done, the question was what to do next.',
+      'How about visiting every single municipality of Switzerland and Liechtenstein once?',
+      'It was also a way to combine two of my interests: sports and software development. My sports watch has recorded my routes since 2017, so I could already draw on several years of activities and find out where I had been so far.',
+      'Originally, I wanted to have visited all municipalities by the end of 2025. That I had misjudged this a little became clear by the end of that year at the latest, when quite a few municipalities were still missing on the map.',
+      'By the way, I was not all that strict about what counts as a visit. I did not necessarily have to reach the village center. Sometimes I only touched a municipality briefly. And so it did happen that I rode my bike all the way up to the far end of a valley, only to turn around 100 meters after the municipal border.',
+      'Of course, not every tour started at my front door. I often traveled to a region by train or car and did several tours there.',
+    ],
+    lastMunicipality: `On ${date(statistics.latestVisit.date)}, the time had come. With ${statistics.latestVisit.name} in Valais, I visited the last of the ${number(statistics.areas)} municipalities of Switzerland and Liechtenstein.`,
+    outlook: [
+      'Over the past few years I got to know all of Switzerland, and I found surprisingly few places that I did not like.',
+      'But I am not quite done with Switzerland yet. There are a few municipalities I have only touched briefly so far that I would like to explore a little more closely, gradually filling the last gaps on the map. This time, however, without a fixed goal and above all without any time pressure.',
+      'And what comes next? I do not know yet myself.',
     ],
   },
   figures: {

@@ -6,8 +6,8 @@ import { ProjectPageComponent } from './project-page.component';
 
 describe('ProjectPageComponent', () => {
   it.each([
-    ['de', ['Projektidee', 'Aktivitäten nach Sportart', 'Fragen und Antworten', 'Quellen']],
-    ['en', ['Project idea', 'Activities by sport', 'Questions and answers', 'Sources']],
+    ['de', ['Wie alles begann', 'Aktivitäten nach Sportart', 'Fragen und Antworten', 'Quellen']],
+    ['en', ['How it all began', 'Activities by sport', 'Questions and answers', 'Sources']],
   ] as const)('shows the project in %s', async (language, titles) => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     TestBed.inject(LanguageService).select(language);

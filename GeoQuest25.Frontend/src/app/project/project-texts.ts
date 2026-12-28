@@ -11,7 +11,7 @@ export interface Source {
 
 export interface ProjectTexts {
   backToMap: string;
-  idea: { title: string; lead: string; paragraphs: string[] };
+  idea: { title: string; lead: string; journey: string[]; lastMunicipality: string; outlook: string[] };
   figures: { municipalities: string; activities: string; days: string; kilometers: string; climbMeters: string; hours: string };
   figuresNote: string;
   video: { title: string; play: string };

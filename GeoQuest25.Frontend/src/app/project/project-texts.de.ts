@@ -27,7 +27,7 @@ export const germanProjectTexts: ProjectTexts = {
     climbMeters: 'Höhenmeter',
     hours: 'Stunden in Bewegung',
   },
-  figuresNote: 'Alle Angaben ohne Liftfahrten.',
+  figuresNote: 'Alle Angaben ohne Liftfahrten. Mitgezählt sind auch unzählige Trainingsrunden rund um mein Zuhause, denn längst nicht jede Tour führte in eine neue Gemeinde.',
   video: {
     title: 'Das Video',
     comingSoon: 'Das Video folgt in Kürze',

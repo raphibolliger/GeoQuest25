@@ -27,7 +27,7 @@ export const englishProjectTexts: ProjectTexts = {
     climbMeters: 'meters of ascent',
     hours: 'hours in motion',
   },
-  figuresNote: 'All figures exclude lift rides.',
+  figuresNote: 'All figures exclude lift rides. They include countless training rounds near my home, as by no means every tour led to a new municipality.',
   video: {
     title: 'The video',
     comingSoon: 'The video is coming soon',

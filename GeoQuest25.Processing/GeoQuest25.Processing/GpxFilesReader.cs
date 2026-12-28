@@ -7,6 +7,7 @@ namespace GeoQuest25.Processing
     public abstract class GpxFilesReader
     {
         private static readonly GeometryFactory GeometryFactory = new();
+        private static readonly TimeZoneInfo SwissTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
 
         public static string[] GetGpxFilePaths(string gpxFolderPath) => Directory.GetFiles(gpxFolderPath, "*.gpx");
 
@@ -56,10 +57,10 @@ namespace GeoQuest25.Processing
                         coordinate.Z = ParseNumber(ReadText(reader));
                         break;
                     case "time" when insideTrack:
-                        var time = DateTime.Parse(ReadText(reader));
-                        start ??= time;
+                        var time = DateTimeOffset.Parse(ReadText(reader), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+                        start ??= TimeZoneInfo.ConvertTime(time, SwissTimeZone).DateTime;
                         if (coordinate is not null)
-                            coordinate.M = (time - DateTime.UnixEpoch).TotalSeconds;
+                            coordinate.M = (time - DateTimeOffset.UnixEpoch).TotalSeconds;
                         break;
                 }
             }

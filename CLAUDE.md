@@ -56,7 +56,7 @@ Stack & conventions:
 
 `/projekt`: first the author's story behind the project (`idea`), then the video without any text around it, the photos, figures, sports, questions and answers, sources. The video is embedded from YouTube (`youtube-nocookie.com`) and connects there only after a click. Its id is `youTubeId` in `project-page.component.ts`; a new version of the video on YouTube gets a new id. `public/video-preview.jpg` is the title frame of the video and shows no routes.
 
-The photos (`photo-show.component.ts`) change on their own every 5 seconds, without captions, in an order that is mixed anew on every visit (`photo-order.ts`): two photos with neighbouring numbers never follow each other, since they usually show the same tour. The next one is loaded in advance, and the change waits for it. With reduced motion the show starts paused. Rules for the files in `public/photos/`:
+The photos (`photo-show.component.ts`) change on their own every 5 seconds, without captions, in an order that is mixed anew on every visit (`photo-order.ts`): two photos with neighbouring numbers never follow each other, since they usually show the same tour. The next one is loaded in advance, and the change waits for it. Two arrows at the bottom left switch by hand, also while paused; the photo then stays for the full 5 seconds. With reduced motion the show starts paused. Rules for the files in `public/photos/`:
 
 - WebP, 1600 × 1200 (portrait 900 × 1200), numbered from `01.webp` in the order they were taken. After adding or removing one, adapt `photoCount`.
 - **No metadata** (place, time, camera) and no readable number plates, because the repository is public. Never commit an original.
